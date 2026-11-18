@@ -6,6 +6,7 @@ import { CalendarView } from './components/CalendarView'
 import { DateShortcuts } from './components/DateShortcuts'
 import { EventCard } from './components/EventCard'
 import { EventDetail } from './components/EventDetail'
+import { EventPage } from './components/EventPage'
 import { FilterPanel } from './components/FilterPanel'
 import { LocationBar } from './components/LocationBar'
 import { InstallPrompt } from './components/InstallPrompt'
@@ -182,11 +183,32 @@ export default function App() {
     setSheet('none')
     showEventInAddress(null)
   }, [])
+  // An event opens as its own page with a history entry, so Back (on screen
+  // or the phone's back gesture) returns to exactly where you were.
+  const pagePushed = useRef(false)
   const openEvent = useCallback((id: string) => {
     setOpenEventId(id)
-    setSheet('event')
+    setSheet((s) => {
+      if (s !== 'event' && !pagePushed.current) {
+        try { window.history.pushState({ scenePage: true }, ''); pagePushed.current = true } catch { /* history unavailable */ }
+      }
+      return 'event'
+    })
     showEventInAddress(id)
   }, [])
+  const closeEventPage = useCallback(() => {
+    if (pagePushed.current && (window.history.state as { scenePage?: boolean } | null)?.scenePage) window.history.back()
+    else { pagePushed.current = false; closeSheet() }
+  }, [closeSheet])
+  useEffect(() => {
+    const onPop = () => {
+      const st = window.history.state as { scenePage?: boolean; viewer?: boolean } | null
+      if (st?.scenePage || st?.viewer) return
+      if (pagePushed.current) { pagePushed.current = false; closeSheet() }
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [closeSheet])
 
   // Events opened from a shared link that aren't in this area's list.
   const [linkedExtra, setLinkedExtra] = useState<SceneEvent[]>([])
@@ -558,10 +580,11 @@ export default function App() {
         />
       </Sheet>
 
-      <Sheet
-        open={sheet === 'event'}
-        title="Event details"
-        onClose={closeSheet}
+      {sheet === 'event' && openEventData && (
+      <EventPage
+        pageKey={openEventData.id}
+        title={openEventData.title}
+        onBack={closeEventPage}
         footer={
           openEventData && (
             <>
@@ -607,12 +630,13 @@ export default function App() {
               const id = openEventData.id
               const before = me.profile.hiddenEvents
               me.update({ hiddenEvents: [...before.filter((x) => x !== id), id], moreLike: me.profile.moreLike.filter((x) => x !== id) })
-              closeSheet()
+              closeEventPage()
               setToast({ text: 'Hidden. We’ll show fewer like this.', undo: () => me.update({ hiddenEvents: before }) })
             }}
           />
         )}
-      </Sheet>
+      </EventPage>
+      )}
       <Onboarding
         open={setupOpen}
         api={me}
