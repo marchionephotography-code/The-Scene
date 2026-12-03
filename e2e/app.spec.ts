@@ -165,3 +165,13 @@ test('picking a mood scrolls down to the reshuffled list', async ({ page }) => {
   await page.waitForTimeout(800)
   expect(Math.abs((await page.evaluate(() => window.scrollY)) - y)).toBeLessThan(20)
 })
+
+test('This weekend keeps the weekend section and scrolls to it', async ({ page }) => {
+  const strip = page.locator('.weekend-anchor')
+  await expect(strip).toBeVisible()
+  await page.locator('button', { hasText: /^This weekend$/ }).first().evaluate((el: HTMLElement) => el.click())
+  await expect(strip).toBeVisible()
+  const top = () => strip.evaluate((el) => Math.round(el.getBoundingClientRect().top))
+  await expect.poll(top, { timeout: 4000 }).toBeLessThan(250)
+  expect(await top()).toBeGreaterThan(0)
+})

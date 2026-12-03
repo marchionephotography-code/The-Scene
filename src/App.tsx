@@ -226,17 +226,19 @@ export default function App() {
     () => personalize(applyWeather(recommend(events, { ...filters, date: { kind: 'weekend' } }, now, location.point), forecast), me.profile, events).recs,
     [events, filters, now, location.point, forecast, me.profile],
   )
-  // Picking a mood scrolls down to the list it just reshuffled, so you see
-  // what it uncovered. Skipped when the list already starts near the top.
+  // Picking a mood or a date scrolls down to what it uncovered: the weekend
+  // section for "This weekend", the list for everything else. Skipped when the
+  // target already starts near the top of the screen.
   const resultsRef = useRef<HTMLElement>(null)
-  const revealResults = useCallback(() => {
-    // Wait two frames so the new list has rendered before measuring.
+  const weekendRef = useRef<HTMLDivElement>(null)
+  const reveal = useCallback((target: 'results' | 'weekend') => {
+    // Wait two frames so the new content has rendered before measuring.
     requestAnimationFrame(() => requestAnimationFrame(() => {
-      const el = resultsRef.current
+      const el = (target === 'weekend' ? weekendRef.current : null) ?? resultsRef.current
       if (!el) return
       const bar = document.querySelector('.topbar')?.getBoundingClientRect().height ?? 0
       const top = el.getBoundingClientRect().top - bar - 12
-      if (top < window.innerHeight * 0.25) return
+      if (top < window.innerHeight * 0.25 && top > -40) return
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
       window.scrollTo({ top: window.scrollY + top, behavior: reduce ? 'auto' : 'smooth' })
     }))
@@ -348,11 +350,18 @@ export default function App() {
               value={filters.mood}
               onChange={(m) => {
                 patch({ mood: m })
-                if (m) revealResults()
+                if (m) reveal('results')
               }}
             />
 
-            <DateShortcuts value={filters.date} today={toDateInput(now)} onChange={(date) => patch({ date })} />
+            <DateShortcuts
+              value={filters.date}
+              today={toDateInput(now)}
+              onChange={(date) => {
+                patch({ date })
+                if (date.kind !== 'any') reveal(date.kind === 'weekend' ? 'weekend' : 'results')
+              }}
+            />
 
             <ActiveFilters filters={filters} onChange={patch} onReset={reset} />
 
@@ -370,15 +379,25 @@ export default function App() {
               </div>
             )}
 
-            {feed.status === 'ready' && filters.date.kind === 'any' && (
-              <WeekendStrip
-                items={weekend}
-                forecast={forecast}
-                now={now}
-                onOpen={openEvent}
-                onSeeAll={() => patch({ date: { kind: 'weekend' } })}
-                onSeeDay={(day) => patch({ date: { kind: 'custom', from: day, to: day } })}
-              />
+            {/* The weekend section stays when "This weekend" is picked: it's the
+                weekend at a glance, with the forecast for each day. */}
+            {feed.status === 'ready' && (filters.date.kind === 'any' || filters.date.kind === 'weekend') && (
+              <div ref={weekendRef} className="weekend-anchor">
+                <WeekendStrip
+                  items={weekend}
+                  forecast={forecast}
+                  now={now}
+                  onOpen={openEvent}
+                  onSeeAll={() => {
+                    if (filters.date.kind !== 'weekend') patch({ date: { kind: 'weekend' } })
+                    reveal('results')
+                  }}
+                  onSeeDay={(day) => {
+                    patch({ date: { kind: 'custom', from: day, to: day } })
+                    reveal('results')
+                  }}
+                />
+              </div>
             )}
 
             <section ref={resultsRef} aria-labelledby="results-heading" className="results" aria-busy={feed.status === 'loading'}>
