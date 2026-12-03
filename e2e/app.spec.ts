@@ -150,3 +150,18 @@ test('an event opens as its own page and Back returns to the list', async ({ pag
   await expect(page.locator('dialog.epage')).toHaveCount(0)
   await expect(page).toHaveURL(/\/app\/$/)
 })
+
+test('picking a mood scrolls down to the reshuffled list', async ({ page }) => {
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await page.locator('.mood').filter({ hasText: 'Date night' }).click()
+  const headingTop = () => page.locator('#results-heading').evaluate((el) => Math.round(el.getBoundingClientRect().top))
+  await expect.poll(headingTop, { timeout: 4000 }).toBeLessThan(250)
+  expect(await headingTop()).toBeGreaterThan(0)
+  // Clearing the mood doesn't move the page.
+  await page.evaluate(() => window.scrollTo(0, 0))
+  const tile = page.locator('.mood').filter({ hasText: 'Date night' })
+  const y = await page.evaluate(() => window.scrollY)
+  await tile.evaluate((el: HTMLElement) => el.click())
+  await page.waitForTimeout(800)
+  expect(Math.abs((await page.evaluate(() => window.scrollY)) - y)).toBeLessThan(20)
+})

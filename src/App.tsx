@@ -226,6 +226,22 @@ export default function App() {
     () => personalize(applyWeather(recommend(events, { ...filters, date: { kind: 'weekend' } }, now, location.point), forecast), me.profile, events).recs,
     [events, filters, now, location.point, forecast, me.profile],
   )
+  // Picking a mood scrolls down to the list it just reshuffled, so you see
+  // what it uncovered. Skipped when the list already starts near the top.
+  const resultsRef = useRef<HTMLElement>(null)
+  const revealResults = useCallback(() => {
+    // Wait two frames so the new list has rendered before measuring.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const el = resultsRef.current
+      if (!el) return
+      const bar = document.querySelector('.topbar')?.getBoundingClientRect().height ?? 0
+      const top = el.getBoundingClientRect().top - bar - 12
+      if (top < window.innerHeight * 0.25) return
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      window.scrollTo({ top: window.scrollY + top, behavior: reduce ? 'auto' : 'smooth' })
+    }))
+  }, [])
+
   /** Opens a random pick from the top of the list. */
   const surprise = () => {
     const pool = results.slice(0, 12)
@@ -328,7 +344,13 @@ export default function App() {
 
         {tab === 'explore' && (
           <>
-            <MoodPicker value={filters.mood} onChange={(m) => patch({ mood: m })} />
+            <MoodPicker
+              value={filters.mood}
+              onChange={(m) => {
+                patch({ mood: m })
+                if (m) revealResults()
+              }}
+            />
 
             <DateShortcuts value={filters.date} today={toDateInput(now)} onChange={(date) => patch({ date })} />
 
@@ -359,7 +381,7 @@ export default function App() {
               />
             )}
 
-            <section aria-labelledby="results-heading" className="results" aria-busy={feed.status === 'loading'}>
+            <section ref={resultsRef} aria-labelledby="results-heading" className="results" aria-busy={feed.status === 'loading'}>
               <div className="results__head">
                 <h2 id="results-heading" className="results__heading">Ideas for you</h2>
                 {feed.status === 'ready' && (
