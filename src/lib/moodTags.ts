@@ -6,6 +6,7 @@ import type { SceneEvent } from '../types/event'
 
 const CHILL = /\b(hik(e|es|ing)|trail|nature|garden|botanical|park walk|walk|farmers'? market|market|tasting|wine|winery|vineyard|brewery|beer|cider|coffee|tea|yoga|meditat|book club|acoustic|jazz|bluegrass|folk|gallery|art walk|museum|exhibit|picnic|sunset|lake|kayak|paddle|stargaz|planetarium|craft|pottery|painting)\b/i
 const DATE = /\b(concert|live music|jazz|symphony|orchestra|opera|ballet|theat(er|re)|musical|broadway|comedy|comedian|improv|stand-?up|wine|tasting|winery|vineyard|cocktail|dinner|supper|chef|gallery|art walk|candle ?light|dance|salsa|swing|sunset|cooking class|pottery|paint (and|&) sip|sip (and|&) paint|film|movie|screening|drag)\b/i
+const ACTIVE = /\b(pickleball|tennis|hik(e|es|ing)|trail run|run|runs|running|5k|10k|half marathon|marathon|race|walk|bike|biking|cycling|ride|yoga|pilates|zumba|fitness|workout|bootcamp|climb|climbing|bouldering|kayak|paddle|canoe|swim|disc golf|golf|skate|skating|ski|dance class|line dancing)\b/i
 const FAMILY = /\b(kids?|children|toddler|storytime|story time|family|teens?|tween|ages \d|grades? \d|preschool|homeschool|baby|babies|lego)\b/i
 
 const isFamily = (e: SceneEvent, text: string) =>
@@ -18,6 +19,7 @@ export function addMoodTags(e: SceneEvent): SceneEvent {
   const hour = new Date(e.start).getHours()
 
   if (CHILL.test(text) || e.category === 'outdoors' || e.category === 'arts') tags.add('chill')
+  if (ACTIVE.test(text)) tags.add('active')
 
   if (!family) {
     const evening = hour >= 17

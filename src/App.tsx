@@ -25,6 +25,7 @@ import { APP_NAME } from './config'
 import { fetchEvents, type EventFeed } from './data/eventSource'
 import type { SceneEvent } from './types/event'
 import { AREA } from './data/feeds/area'
+import { ActivePlaces } from './components/ActivePlaces'
 import { fetchTicketmasterEvent } from './data/feeds/ticketmaster'
 import { applyWeather, fetchForecast, forecastFor, type Forecast } from './lib/weather'
 import { setLinkViewer, type OutsideLink } from './lib/links'
@@ -435,6 +436,9 @@ export default function App() {
                   <MapPin size={16} strokeWidth={2.25} aria-hidden="true" />
                   Add your location to see what’s close by
                 </button>
+              )}
+              {feed.status === 'ready' && filters.mood === 'active' && (
+                <ActivePlaces from={location.point ?? AREA.center} maxMiles={filters.maxMiles} />
               )}
               {feed.status === 'ready' && (filters.mood === 'eat' || filters.categories.includes('food')) && (
                 <a className="guide" href={FOOD_GUIDE.url} target="_blank" rel="noopener noreferrer">

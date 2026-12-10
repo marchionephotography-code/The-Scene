@@ -18,6 +18,11 @@ describe('mood tags for live events', () => {
     expect(addMoodTags(ev({ title: 'Caleb Lee Hutchinson', category: 'music' })).tags).toContain('date night')
     expect(addMoodTags(ev({ title: 'Stand-up Comedy Night', start: '2026-12-12T14:00:00' })).tags).toContain('date night')
   })
+  it('marks pickleball, runs and paddles as get active', () => {
+    for (const title of ['Open Pickleball Night', 'Reindeer Run 5K', 'Sunset Kayak Paddle']) {
+      expect(addMoodTags(ev({ title, category: 'outdoors' })).tags).toContain('active')
+    }
+  })
   it('never marks a kids event as date night', () => {
     const t = addMoodTags(ev({ title: 'Kids Movie Night', category: 'shows', description: 'For ages 5-10' })).tags
     expect(t).not.toContain('date night')
