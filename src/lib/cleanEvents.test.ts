@@ -50,3 +50,19 @@ describe('cleanEvents', () => {
     expect(out[0].status).toBe('postponed')
   })
 })
+
+describe('same-day showings', () => {
+  const base = cleanEvents([])
+  it('combines one event that runs several times a day into one with all its times', () => {
+    const mk = (id: string, start: string): SceneEvent => ({
+      id, title: 'Planetarium Show', category: 'family', tags: [], venue: 'Roper Mountain', town: 'Greenville, SC',
+      location: { lat: 34.8, lng: -82.3 }, start, price: { min: null, max: null, status: 'missing' }, age: 'family',
+      local: true, description: 'Stars.', source: 'live',
+    })
+    const out = cleanEvents([mk('lib-1', '2026-12-12T15:00:00Z'), mk('lib-2', '2026-12-12T17:00:00Z'), mk('lib-3', '2026-12-12T15:30:00Z')])
+    expect(base).toEqual([])
+    expect(out).toHaveLength(1)
+    expect(out[0].start).toBe('2026-12-12T15:00:00Z')
+    expect(out[0].showtimes).toEqual(['2026-12-12T15:00:00Z', '2026-12-12T15:30:00Z', '2026-12-12T17:00:00Z'])
+  })
+})

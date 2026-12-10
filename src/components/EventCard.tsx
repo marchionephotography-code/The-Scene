@@ -218,6 +218,9 @@ export function EventCard({ rec, now, favorite, onToggleFavorite, onOpen, weathe
         <p className="card__when">
           <span className="sr-only">{formatWhen(event.start, now)}, </span>
           <strong aria-hidden="true">{when.time}</strong>
+          {event.showtimes && event.showtimes.length > 1 && (
+            <span className="card__more-times">+{event.showtimes.length - 1} more {event.showtimes.length === 2 ? 'time' : 'times'}</span>
+          )}
           {wx && (
             <span className={`card__wx${wet ? ' card__wx--rain' : ''}`}>
               {wet ? <CloudRain size={14} strokeWidth={2.5} aria-hidden="true" /> : wx.code <= 1 ? <Sun size={14} strokeWidth={2.5} aria-hidden="true" /> : <Cloud size={14} strokeWidth={2.5} aria-hidden="true" />}

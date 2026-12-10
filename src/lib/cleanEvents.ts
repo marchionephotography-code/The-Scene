@@ -64,11 +64,33 @@ function richness(e: SceneEvent): number {
   return (e.image ? 4 : 0) + (e.price.min || e.price.status === 'confirmed' ? 2 : 0) + (e.url ? 1 : 0) + Math.min(e.description.length, 200) / 200
 }
 
+/** Same event, same place, same day, different start time: another showing. */
+const sourceOf = (e: SceneEvent) => e.id.split('-')[0]
+
+export function sameShowing(a: SceneEvent, b: SceneEvent): boolean {
+  // Two sources listing one show at slightly different times is a duplicate, not a second showing.
+  if (a.start === b.start || sourceOf(a) !== sourceOf(b)) return false
+  if (new Date(a.start).toDateString() !== new Date(b.start).toDateString()) return false
+  if (words(a.title).join(' ') !== words(b.title).join(' ')) return false
+  return words(a.venue).join(' ') === words(b.venue).join(' ') || distanceMiles(a.location, b.location) <= 0.25
+}
+
+function addShowing(base: SceneEvent, extra: SceneEvent): SceneEvent {
+  const times = [...new Set([...(base.showtimes ?? [base.start]), ...(extra.showtimes ?? [extra.start])])]
+    .sort((x, y) => new Date(x).getTime() - new Date(y).getTime())
+  return { ...base, start: times[0], end: undefined, showtimes: times }
+}
+
 export function cleanEvents(events: SceneEvent[]): SceneEvent[] {
   const out: SceneEvent[] = []
   for (const raw of events) {
     const e = readStatus(raw)
     if (e.status === 'cancelled') continue
+    const s = out.findIndex((x) => (x.showtimes ?? [x.start]).every((t) => t !== e.start) && sameShowing(x, e))
+    if (s !== -1) {
+      out[s] = addShowing(out[s], e)
+      continue
+    }
     const i = out.findIndex((x) => sameEvent(x, e))
     if (i === -1) {
       out.push(e)

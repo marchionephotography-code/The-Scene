@@ -85,9 +85,15 @@ export async function fetchEvents(now: Date = new Date(), area?: SearchArea): Pr
     new Promise((r) => setTimeout(r, 300)),
   ])
 
-  const live = cleanEvents(dedupe(results.flatMap((r) => r.events))).filter(
-    (e) => distanceMiles(where.center, e.location) <= where.radiusMiles,
-  )
+  const live = cleanEvents(dedupe(results.flatMap((r) => r.events)))
+    .filter((e) => distanceMiles(where.center, e.location) <= where.radiusMiles)
+    .map((e) => {
+      // Drop showings that already started so the card shows the next one.
+      if (!e.showtimes) return e
+      const ahead = e.showtimes.filter((t) => new Date(t).getTime() >= now.getTime())
+      const times = ahead.length ? ahead : e.showtimes.slice(-1)
+      return { ...e, start: times[0], showtimes: times.length > 1 ? times : undefined }
+    })
   const sources = results.map((r) => r.status)
   return {
     // Real listings only once any arrive; sample events are just for demos

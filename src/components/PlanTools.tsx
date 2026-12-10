@@ -6,6 +6,7 @@ import {
   dinnerNearby,
   dinnerSearchHref,
   directionsHref,
+  wazeHref,
   googleCalendarHref,
   icsFile,
   mapEmbedHref,
@@ -88,6 +89,10 @@ export function PlanTools({ event, allEvents, onOpenEvent, onAddToMessage }: Pro
         <a className="plan-btn" href={directionsHref(event.location, event.venue, platform)} data-embed={mapEmbedHref(`${event.location.lat},${event.location.lng}`, event.location)} target="_blank" rel="noopener noreferrer">
           <Navigation size={18} strokeWidth={2.25} aria-hidden="true" />
           Directions
+        </a>
+        <a className="plan-btn" href={wazeHref(event.location)} target="_blank" rel="noopener noreferrer">
+          <Car size={18} strokeWidth={2.25} aria-hidden="true" />
+          Waze
         </a>
       </div>
 

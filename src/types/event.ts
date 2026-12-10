@@ -52,6 +52,8 @@ export interface SceneEvent {
   description: string
   /** The fuller write-up for the event page, as paragraphs, when the source has one. */
   details?: string[]
+  /** Every start time that day when the same event runs more than once (ISO, earliest first). */
+  showtimes?: string[]
   /** Street address, when the source gives one (used for directions). */
   address?: string
   source: DataSource

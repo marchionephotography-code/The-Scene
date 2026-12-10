@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildSampleEvents } from '../data/sampleEvents'
-import { cleanHandle, dinnerNearby, directionsHref, googleCalendarHref, icsFile, paybackLinks, splitCost } from './plan'
+import { cleanHandle, dinnerNearby, directionsHref, wazeHref, googleCalendarHref, icsFile, paybackLinks, splitCost } from './plan'
 
 const events = buildSampleEvents(new Date(2026, 10, 4, 12))
 const paid = events.find((e) => e.price.min && e.price.min.amountCents > 0)!
@@ -19,6 +19,7 @@ describe('plan helpers', () => {
     expect(googleCalendarHref(paid)).toContain('action=TEMPLATE')
     expect(directionsHref(paid.location, 'X', 'ios')).toMatch(/^https:\/\/maps\.apple\.com/)
     expect(directionsHref(paid.location, 'X', 'android')).toMatch(/google\.com\/maps\/dir/)
+    expect(wazeHref(paid.location)).toMatch(/^https:\/\/waze\.com\/ul\?ll=[-\d.]+,[-\d.]+&navigate=yes$/)
   })
 
   it('splits the cost and builds pay-back links', () => {

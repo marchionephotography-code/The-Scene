@@ -73,6 +73,11 @@ export function directionsHref(to: GeoPoint, label: string, platform: Platform):
   return `https://www.google.com/maps/dir/?api=1&destination=${to.lat},${to.lng}`
 }
 
+/** Opens the Waze app when it's installed, or Waze in the browser when it isn't. */
+export function wazeHref(to: GeoPoint): string {
+  return `https://waze.com/ul?ll=${to.lat},${to.lng}&navigate=yes`
+}
+
 /** A map search for restaurants around the venue. */
 export function dinnerSearchHref(near: GeoPoint, platform: Platform): string {
   if (platform === 'ios') return `https://maps.apple.com/?q=restaurants&sll=${near.lat},${near.lng}&z=15`

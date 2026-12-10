@@ -54,12 +54,16 @@ export function installLinkGuard(doc: Document = document, win: Window = window)
     if (!/^https?:$/.test(url.protocol)) return
     const outside = url.origin !== win.location.origin
     if (outside || embedded) {
-      e.preventDefault()
-      if (viewer && a.dataset.noViewer === undefined) {
+      // Only maps (which come with an embeddable version) open inside the app.
+      // Most other sites refuse to show inside another page, so they open in a new tab.
+      if (viewer && a.dataset.embed && a.dataset.noViewer === undefined) {
+        e.preventDefault()
         viewer({ href: url.href, embed: a.dataset.embed, label: (a.getAttribute('aria-label') || a.textContent || '').trim() })
-      } else {
-        win.open(url.href, '_blank', 'noopener')
+        return
       }
+      if (!embedded && a.target === '_blank') return // the browser opens it in a new tab
+      e.preventDefault()
+      win.open(url.href, '_blank', 'noopener')
     }
   }
   doc.addEventListener('click', onClick)

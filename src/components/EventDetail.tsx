@@ -15,11 +15,6 @@ import { ReportProblem } from './ReportProblem'
 const AGE_TEXT = { 'all-ages': 'All ages', family: 'Family friendly', '18+': '18+', '21+': '21+' } as const
 
 /** Where a listing came from, shown under the event (Ticketmaster's terms ask for credit). */
-function directionsUrl(e: SceneEvent): string {
-  const where = e.address ? `${e.venue}, ${e.address}` : `${e.venue}, ${e.town}`
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(where)}`
-}
-
 function siteName(url: string): string {
   try { return new URL(url).hostname.replace(/^www\./, '') } catch { return url }
 }
@@ -136,30 +131,42 @@ export function EventDetail({ event, saved, allEvents, onOpenEvent, moreLike, on
           <p className="detail__status" role="note"><strong>Rescheduled.</strong> This is the new date. Tickets for the old date usually still work.</p>
         )}
         <p className="detail__line detail__line--strong">{formatShareWhen(event.start)}</p>
+        {event.showtimes && event.showtimes.length > 1 && (
+          <div className="detail__times">
+            <p className="detail__times-label">{event.showtimes.length} times this day</p>
+            <ul className="detail__times-list">
+              {event.showtimes.map((t) => (
+                <li key={t}>{new Date(t).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</li>
+              ))}
+            </ul>
+          </div>
+        )}
         <p className="detail__line">{event.venue} · {event.town}</p>
         <p className="detail__line">
           <strong>{formatPriceRange(event.price)}</strong>{' '}
           <span className={`status status--${event.price.status}`}>{PRICE_STATUS_LABEL[event.price.status]}</span>
           {' · '}{AGE_TEXT[event.age]}
         </p>
+        {event.url && (
+          <a className="btn btn--lg detail__go detail__go--top" href={event.url} target="_blank" rel="noopener noreferrer">
+            {event.id.startsWith('tm-') || event.id.startsWith('sg-') ? 'Tickets and full details' : 'Full event details'}
+            <ExternalLink size={16} strokeWidth={2.25} aria-hidden="true" />
+          </a>
+        )}
+        {event.url && <p className="detail__web">Opens the event on {siteName(event.url)}</p>}
         <div className="detail__about">
           <h4 className="detail__about-title">About this event</h4>
           {(event.details && event.details.length > 0 ? event.details : [event.description]).map((para, i) => (
             <p key={i} className="detail__desc">{para}</p>
           ))}
-        </div>
-        <div className="detail__links">
           {event.url && (
-            <a className="btn btn--lg detail__go" href={event.url} target="_blank" rel="noopener noreferrer">
-              {event.id.startsWith('tm-') || event.id.startsWith('sg-') ? 'Get tickets' : 'Visit the event website'}
-              <ExternalLink size={16} strokeWidth={2.25} aria-hidden="true" />
+            <a className="detail__more" href={event.url} target="_blank" rel="noopener noreferrer">
+              Read more on {siteName(event.url)}
+              <ExternalLink size={14} strokeWidth={2.25} aria-hidden="true" />
             </a>
           )}
-          <a className="btn btn--lg detail__go detail__go--quiet" href={directionsUrl(event)} target="_blank" rel="noopener noreferrer">
-            Get directions
-            <ExternalLink size={16} strokeWidth={2.25} aria-hidden="true" />
-          </a>
-          {event.url && <p className="detail__web">{siteName(event.url)}</p>}
+        </div>
+        <div className="detail__links">
           {event.address && <p className="detail__web">{event.address}</p>}
         </div>
         <p className="detail__source">{sourceCredit(event)}</p>
