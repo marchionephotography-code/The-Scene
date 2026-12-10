@@ -7,6 +7,7 @@ import '@fontsource/instrument-serif/400-italic.css'
 import './index.css'
 import App from './App.tsx'
 import { installLinkGuard } from './lib/links'
+import { hideNetlifyBadge } from './lib/hideNetlifyBadge'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { reportError, startMonitoring } from './lib/monitoring'
 import { applyTheme, watchSystemTheme } from './lib/theme'
@@ -14,6 +15,7 @@ import { applyTheme, watchSystemTheme } from './lib/theme'
 startMonitoring()
 window.addEventListener('unhandledrejection', (e) => reportError(e.reason, 'promise'))
 
+hideNetlifyBadge()
 installLinkGuard()
 
 // Earthy version: aurora card art in the earth palette.

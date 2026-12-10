@@ -8,6 +8,9 @@ import '@fontsource-variable/figtree'
 import '@fontsource/instrument-serif/400.css'
 import '@fontsource/instrument-serif/400-italic.css'
 import './landing.css'
+import { hideNetlifyBadge } from '../lib/hideNetlifyBadge'
+
+hideNetlifyBadge()
 import { applyTheme, readChoice, setChoice, watchSystemTheme, type Theme } from '../lib/theme'
 
 // Light and dark mode: follows the system until someone taps the switch.
