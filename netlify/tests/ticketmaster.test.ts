@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 const env: Record<string, string | undefined> = { TICKETMASTER_KEY: 'secret' }
 ;(globalThis as unknown as { Netlify: unknown }).Netlify = { env: { get: (k: string) => env[k] } }
-const { default: handler } = await import('./ticketmaster.mts')
+const { default: handler } = await import('../functions/ticketmaster.mts')
 
 afterEach(() => vi.restoreAllMocks())
 
