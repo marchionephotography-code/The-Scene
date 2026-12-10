@@ -6,12 +6,13 @@ export interface SearchArea {
 
 /**
  * The default area: the Upstate plus the cities a day trip away (Atlanta,
- * Charlotte, Columbia, Asheville, Charleston). Centered on Anderson, SC.
+ * Charlotte, Columbia, Asheville, Athens, Charleston, Myrtle Beach, Nashville).
+ * Centered on Anderson, SC.
  */
 export const AREA: SearchArea = {
   name: 'Upstate SC and nearby cities',
   center: { lat: 34.5034, lng: -82.6501 }, // Anderson, SC
-  radiusMiles: 220,
+  radiusMiles: 280,
 }
 
 /**
@@ -26,6 +27,8 @@ export const REGION_HUBS: SearchArea[] = [
   { name: 'Athens, GA', center: { lat: 33.9519, lng: -83.3576 }, radiusMiles: 30 },
   { name: 'Atlanta, GA', center: { lat: 33.749, lng: -84.388 }, radiusMiles: 30 },
   { name: 'Charleston, SC', center: { lat: 32.7765, lng: -79.9311 }, radiusMiles: 30 },
+  { name: 'Myrtle Beach, SC', center: { lat: 33.6891, lng: -78.8867 }, radiusMiles: 25 },
+  { name: 'Nashville, TN', center: { lat: 36.1627, lng: -86.7816 }, radiusMiles: 25 },
 ]
 
 /** Wait between requests to one API (Ticketmaster allows 5 a second). */

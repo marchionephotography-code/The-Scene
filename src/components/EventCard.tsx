@@ -189,14 +189,14 @@ export function EventCard({ rec, now, favorite, onToggleFavorite, onOpen, weathe
         >
           <Heart size={18} strokeWidth={2.5} fill={favorite ? 'currentColor' : 'none'} aria-hidden="true" />
         </button>
-        <span className={`stub${when.soon ? ' stub--soon' : ''}`} aria-hidden="true">
-          <span className="stub__top">{when.top}</span>
-          <span className="stub__day">{when.day}</span>
-          <span className="stub__month">{when.month}</span>
+        <span className="dateband" aria-hidden="true">
+          <span>{when.top === 'Tmrw' ? 'Tomorrow' : when.top} · {when.month} {when.day}</span>
+          <span className="dateband__time">{when.time.replace(':00', '')}</span>
         </span>
       </div>
 
       <div className="card__body">
+        <p className="card__eyebrow">{category}</p>
         <h3 id={`${event.id}-title`} className="card__title">
           {/* Stretched button: the whole card opens the details. */}
           <button type="button" className="card__open" onClick={onOpen}>{event.title}</button>
