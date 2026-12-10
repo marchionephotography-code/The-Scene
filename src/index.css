@@ -1984,3 +1984,6 @@ body::before { content: ''; position: fixed; inset: 0 0 auto; height: env(safe-a
 .mood--holiday { --m: #3F5A3C; --mi: #F6E7C6; --r: 100% 100% 12px 12px; }
 .getactive__note { margin: -6px 0 0; font-size: var(--fs-meta); color: var(--ink-2); }
 [data-scene-theme='dark'] .mood--holiday { --m: #3F5A3C; --mi: #F6E7C6; }
+
+/* Hide Netlify's injected review badge/drawer so it doesn't cover the app's buttons. */
+.nl-wrap, nl-wrap, #nl-wrap, [id^="netlify-drawer"], netlify-drawer { display: none !important; }

@@ -344,3 +344,6 @@ button { font: inherit; }
 [data-scene-theme='dark'] .join--oncolor .join__town { border-color: #4A4F3A; }
 [data-scene-theme='dark'] .join--oncolor .join__btn { background: var(--primary); color: var(--on-primary); }
 [data-scene-theme='dark'] .cta__photos img { border-color: #F2EADD; }
+
+/* Hide Netlify's injected review badge/drawer so it doesn't cover the app's buttons. */
+.nl-wrap, nl-wrap, #nl-wrap, [id^="netlify-drawer"], netlify-drawer { display: none !important; }
