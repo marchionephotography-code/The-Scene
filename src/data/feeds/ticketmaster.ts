@@ -111,7 +111,11 @@ export function tmToScene(e: TmEvent): SceneEvent | null {
     id: `tm-${e.id}`,
     title: e.name,
     category: categoryFor(e),
-    tags: categoryFor(e) === 'family' ? ['family'] : categoryFor(e) === 'music' ? ['lively', 'live music'] : ['lively'],
+    tags: [
+      ...(categoryFor(e) === 'family' ? ['family'] : categoryFor(e) === 'music' ? ['lively', 'live music'] : ['lively']),
+      // Ticketmaster files stand-up and improv under the Comedy genre.
+      ...(e.classifications ?? []).some((c) => /comedy/i.test(`${c.genre?.name ?? ''} ${c.subGenre?.name ?? ''}`)) ? ['funny', 'date night'] : [],
+    ],
     venue: venue?.name ?? 'Venue TBA',
     town: venue?.city?.name ? `${venue.city.name}, ${venue.state?.stateCode ?? ''}`.trim() : AREA.name,
     location: {

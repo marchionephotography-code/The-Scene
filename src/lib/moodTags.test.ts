@@ -37,3 +37,10 @@ describe('holiday lights', () => {
     }
   })
 })
+
+describe('laugh', () => {
+  it('marks comedy shows and comedy clubs as funny', () => {
+    expect(addMoodTags(ev({ title: 'Nate Jackson Live' , venue: 'Greenville Comedy Zone' })).tags).toContain('funny')
+    expect(addMoodTags(ev({ title: 'Saturday Improv Showcase' })).tags).toContain('funny')
+  })
+})
