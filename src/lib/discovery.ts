@@ -2,7 +2,7 @@ import type { Category, GeoPoint, SceneEvent } from '../types/event'
 
 // ---------- Moods: "What do you feel like doing?" ----------
 
-export type MoodId = 'chill' | 'lively' | 'laugh' | 'creative' | 'active' | 'family' | 'date' | 'eat'
+export type MoodId = 'holiday' | 'chill' | 'lively' | 'laugh' | 'creative' | 'active' | 'family' | 'date' | 'eat'
 
 export interface Mood {
   id: MoodId
@@ -18,6 +18,7 @@ export interface Mood {
 }
 
 export const MOODS: Mood[] = [
+  { id: 'holiday', label: 'Holiday lights', reason: 'holiday lights', tags: ['holiday'], categories: [] },
   { id: 'eat', label: 'Food & drink', reason: 'food & drink', tags: [], categories: ['food'] },
   { id: 'date', label: 'Date night', reason: 'date night', tags: ['date night'], categories: [], noFamily: true },
   { id: 'lively', label: 'Night out', reason: 'night out', tags: ['lively', 'late night'], categories: [], noFamily: true },
@@ -37,6 +38,12 @@ export const CATEGORIES: { id: Category; label: string }[] = [
   { id: 'outdoors', label: 'Outdoors' },
   { id: 'family', label: 'Family' },
 ]
+
+/** Holiday lights shows from November through the first week of January. */
+export function inHolidaySeason(now: Date): boolean {
+  const m = now.getMonth()
+  return m === 10 || m === 11 || (m === 0 && now.getDate() <= 7)
+}
 
 export function isFamilyEvent(e: SceneEvent): boolean {
   return e.category === 'family' || e.age === 'family' || e.tags.includes('family')

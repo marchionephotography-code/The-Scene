@@ -1,27 +1,33 @@
 import { ExternalLink, MapPin } from 'lucide-react'
-import { ACTIVE_PLACES, ACTIVE_SEARCHES, placeMapHref, searchNearHref } from '../data/activePlaces'
+import { placeMapHref, searchNearHref, type ActivePlace, type PlaceSearch } from '../data/activePlaces'
 import { distanceMiles, formatMiles } from '../lib/discovery'
 import type { GeoPoint } from '../types/event'
 
 interface Props {
+  heading: string
+  places: ActivePlace[]
+  searches: PlaceSearch[]
+  /** Optional line under the heading. */
+  note?: string
   /** Where distances are measured from. */
   from: GeoPoint
   /** Hide places farther than this (null = any). */
   maxMiles: number | null
 }
 
-/** "Get active" extras: always-open places, plus searches for courts and trails nearby. */
-export function ActivePlaces({ from, maxMiles }: Props) {
-  const places = ACTIVE_PLACES
+/** Mood extras: places worth going (Get active, Holiday lights), plus map searches nearby. */
+export function ActivePlaces({ heading, places: all, searches, note, from, maxMiles }: Props) {
+  const places = all
     .map((p) => ({ p, miles: distanceMiles(from, p.location) }))
     .filter(({ miles }) => maxMiles === null || miles <= maxMiles)
     .sort((a, b) => a.miles - b.miles)
 
   return (
-    <section className="getactive" aria-labelledby="active-heading">
-      <h3 id="active-heading" className="getactive__heading">Places to get active, any day</h3>
+    <section className="getactive" aria-label={heading}>
+      <h3 className="getactive__heading">{heading}</h3>
+      {note && <p className="getactive__note">{note}</p>}
       <div className="getactive__search">
-        {ACTIVE_SEARCHES.map((s) => (
+        {searches.map((s) => (
           <a key={s.label} className="chip" href={searchNearHref(s.query, from)} target="_blank" rel="noopener noreferrer">
             <MapPin size={14} strokeWidth={2.5} aria-hidden="true" /> {s.label} near you
           </a>

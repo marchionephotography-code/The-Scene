@@ -6,15 +6,17 @@ import {
   Footprints,
   Music,
   Sparkles,
+  TreePine,
   Users,
   UtensilsCrossed,
   type LucideIcon,
 } from 'lucide-react'
 import type { UIEvent } from 'react'
-import { MOODS, type MoodId } from '../lib/discovery'
+import { inHolidaySeason, MOODS, type MoodId } from '../lib/discovery'
 import { HeroRotator } from './HeroRotator'
 
 const ICONS: Record<MoodId, LucideIcon> = {
+  holiday: TreePine,
   chill: Leaf,
   lively: PartyPopper,
   laugh: Laugh,
@@ -24,6 +26,9 @@ const ICONS: Record<MoodId, LucideIcon> = {
   date: Sparkles,
   eat: UtensilsCrossed,
 }
+
+/** Holiday lights only shows in season (checked when the app loads). */
+const SHOWN_MOODS = MOODS.filter((m) => m.id !== 'holiday' || inHolidaySeason(new Date()))
 
 interface Props {
   value: MoodId | null
@@ -58,7 +63,7 @@ export function MoodPicker({ value, onChange }: Props) {
           el.toggleAttribute('data-at-end', el.scrollLeft + el.clientWidth >= el.scrollWidth - 4)
         }}
       >
-        {MOODS.map((m) => {
+        {SHOWN_MOODS.map((m) => {
           const on = value === m.id
           const Icon = ICONS[m.id]
           return (

@@ -1981,3 +1981,6 @@ body::before { content: ''; position: fixed; inset: 0 0 auto; height: env(safe-a
 .getactive__blurb { font-size: var(--fs-meta); color: var(--ink-2); }
 .getactive__town { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-meta); font-weight: 600; margin-top: 2px; }
 .getactive__search .chip { color: var(--ink); font-size: var(--fs-meta); min-height: 40px; padding-block: 6px; }
+.mood--holiday { --m: #3F5A3C; --mi: #F6E7C6; --r: 100% 100% 12px 12px; }
+.getactive__note { margin: -6px 0 0; font-size: var(--fs-meta); color: var(--ink-2); }
+[data-scene-theme='dark'] .mood--holiday { --m: #3F5A3C; --mi: #F6E7C6; }

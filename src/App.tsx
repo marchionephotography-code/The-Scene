@@ -26,6 +26,7 @@ import { fetchEvents, type EventFeed } from './data/eventSource'
 import type { SceneEvent } from './types/event'
 import { AREA } from './data/feeds/area'
 import { ActivePlaces } from './components/ActivePlaces'
+import { ACTIVE_PLACES, ACTIVE_SEARCHES, HOLIDAY_PLACES, HOLIDAY_SEARCHES } from './data/activePlaces'
 import { fetchTicketmasterEvent } from './data/feeds/ticketmaster'
 import { applyWeather, fetchForecast, forecastFor, type Forecast } from './lib/weather'
 import { setLinkViewer, type OutsideLink } from './lib/links'
@@ -438,7 +439,10 @@ export default function App() {
                 </button>
               )}
               {feed.status === 'ready' && filters.mood === 'active' && (
-                <ActivePlaces from={location.point ?? AREA.center} maxMiles={filters.maxMiles} />
+                <ActivePlaces heading="Places to get active, any day" places={ACTIVE_PLACES} searches={ACTIVE_SEARCHES} from={location.point ?? AREA.center} maxMiles={filters.maxMiles} />
+              )}
+              {feed.status === 'ready' && filters.mood === 'holiday' && (
+                <ActivePlaces heading="Holiday light shows" note="Seasonal, and dates change each year. Check the site before you go." places={HOLIDAY_PLACES} searches={HOLIDAY_SEARCHES} from={location.point ?? AREA.center} maxMiles={filters.maxMiles} />
               )}
               {feed.status === 'ready' && (filters.mood === 'eat' || filters.categories.includes('food')) && (
                 <a className="guide" href={FOOD_GUIDE.url} target="_blank" rel="noopener noreferrer">

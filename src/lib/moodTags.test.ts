@@ -29,3 +29,11 @@ describe('mood tags for live events', () => {
     expect(t).toContain('family')
   })
 })
+
+describe('holiday lights', () => {
+  it('marks light shows and tree lightings as holiday', () => {
+    for (const title of ['Roper Mountain Holiday Lights', 'Downtown Christmas Tree Lighting', 'Festival of Lights']) {
+      expect(addMoodTags(ev({ title })).tags).toContain('holiday')
+    }
+  })
+})
