@@ -82,7 +82,7 @@ function addShowing(base: SceneEvent, extra: SceneEvent): SceneEvent {
 }
 
 /**
- * A picture used on several differently named events is the site's stand-in
+ * A picture used on more than one differently named event is the site's stand-in
  * image (a logo or a generic graphic), not a photo of the event, so drop it.
  */
 export function dropStandInImages(events: SceneEvent[]): SceneEvent[] {
@@ -94,7 +94,7 @@ export function dropStandInImages(events: SceneEvent[]): SceneEvent[] {
     if (!titles.has(k)) titles.set(k, new Set())
     titles.get(k)!.add(words(e.title).join(' '))
   }
-  return events.map((e) => (e.image && (titles.get(key(e.image))?.size ?? 0) >= 3 ? { ...e, image: undefined } : e))
+  return events.map((e) => (e.image && (titles.get(key(e.image))?.size ?? 0) >= 2 ? { ...e, image: undefined } : e))
 }
 
 export function cleanEvents(input: SceneEvent[]): SceneEvent[] {

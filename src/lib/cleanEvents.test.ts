@@ -80,5 +80,7 @@ describe('stand-in images', () => {
       mk('lib-3', 'Book Club', swirl), mk('lib-4', 'Craft Hour', 'https://lib.org/craft.jpg'),
     ])
     expect(out.filter((e) => e.image).map((e) => e.id)).toEqual(['lib-4'])
+    const two = cleanEvents([mk('lib-5', 'Yoga', 'https://lib.org/a.jpg'), mk('lib-6', 'Chess', 'https://lib.org/a.jpg')])
+    expect(two.every((e) => !e.image)).toBe(true)
   })
 })

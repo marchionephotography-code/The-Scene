@@ -142,10 +142,10 @@ export function EventCard({ rec, now, favorite, onToggleFavorite, onOpen, weathe
   const icons = CATEGORY_ICONS[event.category]
   const Icon = icons[h % icons.length]
   const coverRef = useDrawOnView()
-  // Cards always use the app's own art so the list looks consistent. The organizer's
-  // photo (or a venue photo) only appears once someone opens the event.
+  // The organizer's own photo when it's unique to this event (repeats are dropped
+  // upstream); otherwise the app's own art. Venue photos only show on the event page.
   const [photoFailed, setPhotoFailed] = useState(false)
-  const photo = photoFailed ? null : photoFor(event.category, Number(event.id.match(/\d+/)?.[0] ?? h))
+  const photo = photoFailed ? null : (event.image ?? photoFor(event.category, Number(event.id.match(/\d+/)?.[0] ?? h)))
 
   const when = dayParts(event.start, now)
   const extraReasons = reasons.filter((r) => !SHOWN_ON_CARD.has(r) && !HIDDEN_ON_CARD.has(r))
