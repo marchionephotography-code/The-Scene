@@ -66,3 +66,19 @@ describe('same-day showings', () => {
     expect(out[0].showtimes).toEqual(['2026-12-12T15:00:00Z', '2026-12-12T15:30:00Z', '2026-12-12T17:00:00Z'])
   })
 })
+
+describe('stand-in images', () => {
+  it('drops a picture that a site reuses on several different events', () => {
+    const mk = (id: string, title: string, image: string): SceneEvent => ({
+      id, title, category: 'family', tags: [], venue: 'Library', town: 'Anderson, SC', location: { lat: 34.5, lng: -82.6 },
+      start: `2026-12-1${id.slice(-1)}T15:00:00Z`, price: { min: null, max: null, status: 'missing' }, age: 'family',
+      local: true, description: 'x', source: 'live', image,
+    })
+    const swirl = 'https://lib.org/wp-content/uploads/swirl-768x480.jpg'
+    const out = cleanEvents([
+      mk('lib-1', 'Story Time', swirl), mk('lib-2', 'Lego Club', 'https://lib.org/wp-content/uploads/swirl.jpg'),
+      mk('lib-3', 'Book Club', swirl), mk('lib-4', 'Craft Hour', 'https://lib.org/craft.jpg'),
+    ])
+    expect(out.filter((e) => e.image).map((e) => e.id)).toEqual(['lib-4'])
+  })
+})

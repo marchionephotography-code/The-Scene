@@ -81,7 +81,24 @@ function addShowing(base: SceneEvent, extra: SceneEvent): SceneEvent {
   return { ...base, start: times[0], end: undefined, showtimes: times }
 }
 
-export function cleanEvents(events: SceneEvent[]): SceneEvent[] {
+/**
+ * A picture used on several differently named events is the site's stand-in
+ * image (a logo or a generic graphic), not a photo of the event, so drop it.
+ */
+export function dropStandInImages(events: SceneEvent[]): SceneEvent[] {
+  const titles = new Map<string, Set<string>>()
+  const key = (u: string) => u.replace(/[?#].*$/, '').replace(/-\d+x\d+(?=\.\w+$)/, '')
+  for (const e of events) {
+    if (!e.image) continue
+    const k = key(e.image)
+    if (!titles.has(k)) titles.set(k, new Set())
+    titles.get(k)!.add(words(e.title).join(' '))
+  }
+  return events.map((e) => (e.image && (titles.get(key(e.image))?.size ?? 0) >= 3 ? { ...e, image: undefined } : e))
+}
+
+export function cleanEvents(input: SceneEvent[]): SceneEvent[] {
+  const events = dropStandInImages(input)
   const out: SceneEvent[] = []
   for (const raw of events) {
     const e = readStatus(raw)

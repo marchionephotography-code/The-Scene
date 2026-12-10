@@ -15,14 +15,18 @@ export interface TmEvent {
   name: string
   url?: string
   info?: string
+  description?: string
   pleaseNote?: string
+  ticketLimit?: { info?: string }
+  doorsTimes?: { localTime?: string }
+  sales?: { public?: { startDateTime?: string } }
   accessibility?: { info?: string }
   dates?: { start?: { localDate?: string; localTime?: string; dateTime?: string }; status?: { code?: string } }
-  classifications?: { segment?: { name?: string }; genre?: { name?: string } }[]
+  classifications?: { segment?: { name?: string }; genre?: { name?: string }; subGenre?: { name?: string } }[]
   priceRanges?: { min?: number; max?: number; currency?: string }[]
   images?: TmImage[]
   ageRestrictions?: { legalAgeEnforced?: boolean }
-  _embedded?: { venues?: { name?: string; address?: { line1?: string }; city?: { name?: string }; state?: { stateCode?: string }; location?: { latitude?: string; longitude?: string } }[] }
+  _embedded?: { attractions?: { name?: string }[]; venues?: { name?: string; address?: { line1?: string }; city?: { name?: string }; state?: { stateCode?: string }; location?: { latitude?: string; longitude?: string } }[] }
 }
 
 function categoryFor(e: TmEvent): Category {
@@ -35,7 +39,9 @@ function categoryFor(e: TmEvent): Category {
   return 'shows'
 }
 
-function pickTmImage(images: TmImage[] = []): string | undefined {
+function pickTmImage(all: TmImage[] = []): string | undefined {
+  // Ticketmaster's generic category art lives under /dam/c/; event photos under /dam/a/.
+  const images = all.filter((i) => !/\/dam\/c\//.test(i.url))
   const wide = images.filter((i) => i.ratio === '16_9' && i.width >= 640).sort((a, b) => a.width - b.width)
   return (wide[0] ?? images[0])?.url
 }
@@ -47,6 +53,51 @@ export function tmStatus(code = ''): EventStatus {
   if (c === 'postponed') return 'postponed'
   if (c === 'rescheduled') return 'rescheduled'
   return 'scheduled'
+}
+
+const clean = (t?: string) => (t ?? '').replace(/\s+/g, ' ').trim()
+
+function niceTime(t?: string): string | null {
+  if (!t) return null
+  const [h, m] = t.split(':').map(Number)
+  if (!Number.isFinite(h)) return null
+  return new Date(2000, 0, 1, h, m || 0).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
+}
+
+/** One line for the card: the promoter's text if any, else genre + lineup. */
+function tmSummary(e: TmEvent, venue?: string): string {
+  const text = clean(e.description) || clean(e.info)
+  if (text) return text.length > 220 ? `${text.slice(0, 217).trimEnd()}…` : text
+  const c = e.classifications?.[0]
+  const kind = [c?.genre?.name, c?.subGenre?.name].filter((n) => n && n !== 'Undefined' && n !== 'Other')[0] ?? c?.segment?.name ?? 'Live event'
+  return `${kind} at ${venue ?? 'a local venue'}.`
+}
+
+/**
+ * Everything Ticketmaster tells us, for the event page. Many listings leave
+ * "info" empty, so the lineup, genre, doors time and on-sale date fill in.
+ */
+function tmDetails(e: TmEvent, venue?: string): string[] {
+  const out: string[] = []
+  const desc = clean(e.description)
+  const info = clean(e.info)
+  if (desc) out.push(desc)
+  if (info && info !== desc) out.push(info)
+  const acts = (e._embedded?.attractions ?? []).map((a) => clean(a.name)).filter(Boolean)
+  if (acts.length > 1) out.push(`Lineup: ${acts.join(', ')}.`)
+  else if (acts.length === 1 && acts[0].toLowerCase() !== e.name.toLowerCase()) out.push(`Featuring ${acts[0]}.`)
+  const c = e.classifications?.[0]
+  const genre = [c?.segment?.name, c?.genre?.name, c?.subGenre?.name].filter((n) => n && n !== 'Undefined' && n !== 'Other')
+  if (genre.length && !desc && !info) out.push(`${[...new Set(genre)].join(' · ')} at ${venue ?? 'a local venue'}.`)
+  const doors = niceTime(e.doorsTimes?.localTime)
+  if (doors) out.push(`Doors open at ${doors}.`)
+  if (e.ageRestrictions?.legalAgeEnforced) out.push('Age limits apply. Check the ticket page before you buy.')
+  const onsale = e.sales?.public?.startDateTime ? new Date(e.sales.public.startDateTime) : null
+  if (onsale && onsale.getTime() > Date.now()) out.push(`Tickets go on sale ${onsale.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}.`)
+  if (clean(e.pleaseNote)) out.push(`Please note: ${clean(e.pleaseNote)}`)
+  if (clean(e.ticketLimit?.info)) out.push(clean(e.ticketLimit?.info))
+  if (clean(e.accessibility?.info)) out.push(`Accessibility: ${clean(e.accessibility?.info)}`)
+  return out
 }
 
 export function tmToScene(e: TmEvent): SceneEvent | null {
@@ -77,12 +128,8 @@ export function tmToScene(e: TmEvent): SceneEvent | null {
       : { min: null, max: null, status: 'missing' },
     age,
     local: false,
-    description: e.info ?? `${e.classifications?.[0]?.genre?.name ?? 'Live event'} at ${venue?.name ?? 'a local venue'}.`,
-    details: [
-      e.info,
-      e.pleaseNote && `Please note: ${e.pleaseNote}`,
-      e.accessibility?.info && `Accessibility: ${e.accessibility.info}`,
-    ].filter((t): t is string => Boolean(t && t.trim())).map((t) => t.replace(/\s+/g, ' ').trim()),
+    description: tmSummary(e, venue?.name),
+    details: tmDetails(e, venue?.name),
     address: venue?.address?.line1 ? [venue.address.line1, venue.city?.name, venue.state?.stateCode].filter(Boolean).join(', ') : undefined,
     source: 'live',
     url: e.url,
