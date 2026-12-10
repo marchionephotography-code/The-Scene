@@ -15,6 +15,15 @@ import { ReportProblem } from './ReportProblem'
 const AGE_TEXT = { 'all-ages': 'All ages', family: 'Family friendly', '18+': '18+', '21+': '21+' } as const
 
 /** Where a listing came from, shown under the event (Ticketmaster's terms ask for credit). */
+function directionsUrl(e: SceneEvent): string {
+  const where = e.address ? `${e.venue}, ${e.address}` : `${e.venue}, ${e.town}`
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(where)}`
+}
+
+function siteName(url: string): string {
+  try { return new URL(url).hostname.replace(/^www\./, '') } catch { return url }
+}
+
 function sourceCredit(e: SceneEvent): string {
   if (e.source === 'sample') return 'Sample listing for the demo, not a real event.'
   if (e.id.startsWith('tm-')) return 'Listing and tickets from Ticketmaster.'
@@ -133,13 +142,26 @@ export function EventDetail({ event, saved, allEvents, onOpenEvent, moreLike, on
           <span className={`status status--${event.price.status}`}>{PRICE_STATUS_LABEL[event.price.status]}</span>
           {' · '}{AGE_TEXT[event.age]}
         </p>
-        <p className="detail__desc">{event.description}</p>
-        {event.url && (
-          <a className={`btn btn--lg detail__go${event.id.startsWith('tm-') || event.id.startsWith('sg-') ? '' : ' detail__go--quiet'}`} href={event.url} target="_blank" rel="noopener noreferrer">
-            {event.id.startsWith('tm-') || event.id.startsWith('sg-') ? 'Get tickets' : 'See the event page'}
+        <div className="detail__about">
+          <h4 className="detail__about-title">About this event</h4>
+          {(event.details && event.details.length > 0 ? event.details : [event.description]).map((para, i) => (
+            <p key={i} className="detail__desc">{para}</p>
+          ))}
+        </div>
+        <div className="detail__links">
+          {event.url && (
+            <a className="btn btn--lg detail__go" href={event.url} target="_blank" rel="noopener noreferrer">
+              {event.id.startsWith('tm-') || event.id.startsWith('sg-') ? 'Get tickets' : 'Visit the event website'}
+              <ExternalLink size={16} strokeWidth={2.25} aria-hidden="true" />
+            </a>
+          )}
+          <a className="btn btn--lg detail__go detail__go--quiet" href={directionsUrl(event)} target="_blank" rel="noopener noreferrer">
+            Get directions
             <ExternalLink size={16} strokeWidth={2.25} aria-hidden="true" />
           </a>
-        )}
+          {event.url && <p className="detail__web">{siteName(event.url)}</p>}
+          {event.address && <p className="detail__web">{event.address}</p>}
+        </div>
         <p className="detail__source">{sourceCredit(event)}</p>
       </section>
 

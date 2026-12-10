@@ -15,12 +15,14 @@ export interface TmEvent {
   name: string
   url?: string
   info?: string
+  pleaseNote?: string
+  accessibility?: { info?: string }
   dates?: { start?: { localDate?: string; localTime?: string; dateTime?: string }; status?: { code?: string } }
   classifications?: { segment?: { name?: string }; genre?: { name?: string } }[]
   priceRanges?: { min?: number; max?: number; currency?: string }[]
   images?: TmImage[]
   ageRestrictions?: { legalAgeEnforced?: boolean }
-  _embedded?: { venues?: { name?: string; city?: { name?: string }; state?: { stateCode?: string }; location?: { latitude?: string; longitude?: string } }[] }
+  _embedded?: { venues?: { name?: string; address?: { line1?: string }; city?: { name?: string }; state?: { stateCode?: string }; location?: { latitude?: string; longitude?: string } }[] }
 }
 
 function categoryFor(e: TmEvent): Category {
@@ -76,6 +78,12 @@ export function tmToScene(e: TmEvent): SceneEvent | null {
     age,
     local: false,
     description: e.info ?? `${e.classifications?.[0]?.genre?.name ?? 'Live event'} at ${venue?.name ?? 'a local venue'}.`,
+    details: [
+      e.info,
+      e.pleaseNote && `Please note: ${e.pleaseNote}`,
+      e.accessibility?.info && `Accessibility: ${e.accessibility.info}`,
+    ].filter((t): t is string => Boolean(t && t.trim())).map((t) => t.replace(/\s+/g, ' ').trim()),
+    address: venue?.address?.line1 ? [venue.address.line1, venue.city?.name, venue.state?.stateCode].filter(Boolean).join(', ') : undefined,
     source: 'live',
     url: e.url,
     image: pickTmImage(e.images),

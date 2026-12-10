@@ -102,6 +102,8 @@ export function lxToScene(e: LxEvent, feed: LocalistFeed): SceneEvent | null {
     age: /family|kids|children/i.test(audience) ? 'family' : 'all-ages',
     local: true,
     description: (e.description_text ?? '').replace(/\s+/g, ' ').trim().slice(0, 220) || `At ${e.location_name ?? feed.name}.`,
+    details: (e.description_text ?? '').split(/\n\s*\n|\r?\n/).map((t) => t.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 8),
+    address: e.address || undefined,
     source: 'live',
     url: e.localist_url ?? e.ticket_url,
     image: e.photo_url && e.photo_url.startsWith('https://') && !/default|placeholder/i.test(e.photo_url)

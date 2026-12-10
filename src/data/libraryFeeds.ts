@@ -56,7 +56,7 @@ export interface TribeEvent {
   start_date: string // "2026-10-31 10:00:00", the library's local time
   end_date?: string
   cost?: string
-  venue?: { venue?: string; city?: string; state?: string; geo_lat?: number | string; geo_lng?: number | string } | unknown[]
+  venue?: { venue?: string; address?: string; city?: string; state?: string; geo_lat?: number | string; geo_lng?: number | string } | unknown[]
   categories?: { name: string }[]
   tags?: { name: string }[]
   /** Featured image; the API sends `false` when there is none. */
@@ -78,6 +78,27 @@ export function plainText(html = ''): string {
     .replace(/&[#a-z0-9]+;/gi, (m) => ENTITIES[m] ?? m)
     .replace(/\s+/g, ' ')
     .trim()
+}
+
+/** HTML → readable paragraphs for the event page, capped so one long post can't take over. */
+export function toParagraphs(html = '', max = 1600): string[] {
+  const parts = html
+    .replace(/<\/(p|div|li|h[1-6])>|<br\s*\/?>/gi, '\n')
+    .split(/\n+/)
+    .map((t) => plainText(t))
+    .filter((t) => t.length > 1)
+  const out: string[] = []
+  let total = 0
+  for (const t of parts) {
+    if (total + t.length > max) {
+      const room = max - total
+      if (room > 80) out.push(`${t.slice(0, room).replace(/\s+\S*$/, '')}…`)
+      break
+    }
+    out.push(t)
+    total += t.length
+  }
+  return out
 }
 
 /** "2026-10-31 10:00:00" → ISO string, read as the viewer's local time (Upstate SC is one time zone). */
@@ -146,6 +167,8 @@ export function toSceneEvent(e: TribeEvent, feed: LibraryFeed): SceneEvent {
     age: ageFor(text),
     local: true,
     description: desc.length > 220 ? `${desc.slice(0, 217).trimEnd()}…` : desc,
+    details: toParagraphs(e.description),
+    address: venue?.address ? [plainText(venue.address), venue.city, venue.state].filter(Boolean).join(', ') : undefined,
     source: 'live',
     host: { name: feed.name, kind: feed.kind ?? 'library' },
     url: e.url,

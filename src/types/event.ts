@@ -50,6 +50,10 @@ export interface SceneEvent {
   /** True for small, local, or lesser-known events. */
   local: boolean
   description: string
+  /** The fuller write-up for the event page, as paragraphs, when the source has one. */
+  details?: string[]
+  /** Street address, when the source gives one (used for directions). */
+  address?: string
   source: DataSource
   /** Who runs it, when known, e.g. a public library. */
   host?: { name: string; kind: 'library' | 'museum' }

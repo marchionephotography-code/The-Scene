@@ -48,3 +48,13 @@ describe('SeatGeek mapping', () => {
     expect(sgToScene({ id: 1, title: 'TBD', datetime_local: '2026-11-07T19:00:00', datetime_tbd: true })).toBeNull()
   })
 })
+
+import { toParagraphs } from '../libraryFeeds'
+describe('toParagraphs', () => {
+  it('splits library HTML into readable paragraphs and caps the length', () => {
+    expect(toParagraphs('<p>Join us &amp; build.</p><p>Ages 6+<br>Free</p>')).toEqual(['Join us & build.', 'Ages 6+', 'Free'])
+    const long = toParagraphs(`<p>${'word '.repeat(600)}</p>`, 300)
+    expect(long).toHaveLength(1)
+    expect(long[0].length).toBeLessThanOrEqual(301)
+  })
+})

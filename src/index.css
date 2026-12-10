@@ -1914,3 +1914,11 @@ body::before { content: ''; position: fixed; inset: 0 0 auto; height: env(safe-a
 .epage__foot .btn--lg { display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: 1; }
 @media (max-width: 380px) { .epage__bar::after { width: 0; } }
 .epage .detail__photo { aspect-ratio: 16 / 10; border-radius: var(--r-lg); margin-top: 4px; }
+
+/* Event page: fuller write-up and links */
+.detail__about { display: grid; gap: 8px; margin-top: 12px; }
+.detail__about-title { margin: 0; font-size: var(--fs-meta); font-weight: 700; color: var(--ink); text-transform: uppercase; letter-spacing: 0.06em; }
+.detail__about .detail__desc { margin: 0; line-height: 1.55; color: var(--ink); }
+.detail__links { display: grid; gap: 8px; margin-top: 12px; }
+.detail__links .detail__go { margin-top: 0; }
+.detail__web { font-size: var(--fs-meta); color: var(--ink-2); overflow-wrap: anywhere; }
