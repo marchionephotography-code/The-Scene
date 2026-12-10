@@ -223,7 +223,7 @@ export function EventCard({ rec, now, favorite, onToggleFavorite, onOpen, weathe
         <div className="card__foot">
           <p className="card__price">
             <strong>{formatPriceRange(event.price)}</strong>
-            <span className={`status status--${event.price.status}`}>{PRICE_STATUS_LABEL[event.price.status]}</span>
+            {event.price.status !== 'missing' && <span className={`status status--${event.price.status}`}>{PRICE_STATUS_LABEL[event.price.status]}</span>}
           </p>
           <p className="card__tags">
             {(event.status === 'postponed' || event.status === 'rescheduled') && (

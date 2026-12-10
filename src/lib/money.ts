@@ -24,7 +24,7 @@ export function formatMoney(m: Money, locale?: string): string {
 
 /** "Free", "$12", or "$9–$24". Status is shown separately as a label. */
 export function formatPriceRange(price: EventPrice, locale?: string): string {
-  if (price.status === 'missing') return 'Price unknown'
+  if (price.status === 'missing') return 'See prices at the link'
   if (!price.min) return 'Free'
   const low = formatMoney(price.min, locale)
   if (!price.max || price.max.amountCents === price.min.amountCents) return low

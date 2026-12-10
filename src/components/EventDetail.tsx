@@ -144,7 +144,7 @@ export function EventDetail({ event, saved, allEvents, onOpenEvent, moreLike, on
         <p className="detail__line">{event.venue} · {event.town}</p>
         <p className="detail__line">
           <strong>{formatPriceRange(event.price)}</strong>{' '}
-          <span className={`status status--${event.price.status}`}>{PRICE_STATUS_LABEL[event.price.status]}</span>
+          {event.price.status !== 'missing' && <span className={`status status--${event.price.status}`}>{PRICE_STATUS_LABEL[event.price.status]}</span>}
           {' · '}{AGE_TEXT[event.age]}
         </p>
         {event.url && (
