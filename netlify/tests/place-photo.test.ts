@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 const env: Record<string, string | undefined> = { GOOGLE_PLACES_KEY: 'secret' }
 ;(globalThis as unknown as { Netlify: unknown }).Netlify = { env: { get: (k: string) => env[k] } }
-const { default: handler } = await import('./place-photo.mts')
+const { default: handler } = await import('../functions/place-photo.mts')
 
 afterEach(() => vi.restoreAllMocks())
 
