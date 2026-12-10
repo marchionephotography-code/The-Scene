@@ -6,6 +6,7 @@ import { CalendarView } from './components/CalendarView'
 import { DateShortcuts } from './components/DateShortcuts'
 import { EventCard } from './components/EventCard'
 import { EventDetail } from './components/EventDetail'
+import { EventPage } from './components/EventPage'
 import { FilterPanel } from './components/FilterPanel'
 import { LocationBar } from './components/LocationBar'
 import { InstallPrompt } from './components/InstallPrompt'
@@ -182,11 +183,32 @@ export default function App() {
     setSheet('none')
     showEventInAddress(null)
   }, [])
+  // An event opens as its own page with a history entry, so Back (on screen
+  // or the phone's back gesture) returns to exactly where you were.
+  const pagePushed = useRef(false)
   const openEvent = useCallback((id: string) => {
     setOpenEventId(id)
-    setSheet('event')
+    setSheet((s) => {
+      if (s !== 'event' && !pagePushed.current) {
+        try { window.history.pushState({ scenePage: true }, ''); pagePushed.current = true } catch { /* history unavailable */ }
+      }
+      return 'event'
+    })
     showEventInAddress(id)
   }, [])
+  const closeEventPage = useCallback(() => {
+    if (pagePushed.current && (window.history.state as { scenePage?: boolean } | null)?.scenePage) window.history.back()
+    else { pagePushed.current = false; closeSheet() }
+  }, [closeSheet])
+  useEffect(() => {
+    const onPop = () => {
+      const st = window.history.state as { scenePage?: boolean; viewer?: boolean } | null
+      if (st?.scenePage || st?.viewer) return
+      if (pagePushed.current) { pagePushed.current = false; closeSheet() }
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [closeSheet])
 
   // Events opened from a shared link that aren't in this area's list.
   const [linkedExtra, setLinkedExtra] = useState<SceneEvent[]>([])
@@ -204,6 +226,24 @@ export default function App() {
     () => personalize(applyWeather(recommend(events, { ...filters, date: { kind: 'weekend' } }, now, location.point), forecast), me.profile, events).recs,
     [events, filters, now, location.point, forecast, me.profile],
   )
+  // Picking a mood or a date scrolls down to what it uncovered: the weekend
+  // section for "This weekend", the list for everything else. Skipped when the
+  // target already starts near the top of the screen.
+  const resultsRef = useRef<HTMLElement>(null)
+  const weekendRef = useRef<HTMLDivElement>(null)
+  const reveal = useCallback((target: 'results' | 'weekend') => {
+    // Wait two frames so the new content has rendered before measuring.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const el = (target === 'weekend' ? weekendRef.current : null) ?? resultsRef.current
+      if (!el) return
+      const bar = document.querySelector('.topbar')?.getBoundingClientRect().height ?? 0
+      const top = el.getBoundingClientRect().top - bar - 12
+      if (top < window.innerHeight * 0.25 && top > -40) return
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      window.scrollTo({ top: window.scrollY + top, behavior: reduce ? 'auto' : 'smooth' })
+    }))
+  }, [])
+
   /** Opens a random pick from the top of the list. */
   const surprise = () => {
     const pool = results.slice(0, 12)
@@ -306,9 +346,22 @@ export default function App() {
 
         {tab === 'explore' && (
           <>
-            <MoodPicker value={filters.mood} onChange={(m) => patch({ mood: m })} />
+            <MoodPicker
+              value={filters.mood}
+              onChange={(m) => {
+                patch({ mood: m })
+                if (m) reveal('results')
+              }}
+            />
 
-            <DateShortcuts value={filters.date} today={toDateInput(now)} onChange={(date) => patch({ date })} />
+            <DateShortcuts
+              value={filters.date}
+              today={toDateInput(now)}
+              onChange={(date) => {
+                patch({ date })
+                if (date.kind !== 'any') reveal(date.kind === 'weekend' ? 'weekend' : 'results')
+              }}
+            />
 
             <ActiveFilters filters={filters} onChange={patch} onReset={reset} />
 
@@ -326,18 +379,28 @@ export default function App() {
               </div>
             )}
 
-            {feed.status === 'ready' && filters.date.kind === 'any' && (
-              <WeekendStrip
-                items={weekend}
-                forecast={forecast}
-                now={now}
-                onOpen={openEvent}
-                onSeeAll={() => patch({ date: { kind: 'weekend' } })}
-                onSeeDay={(day) => patch({ date: { kind: 'custom', from: day, to: day } })}
-              />
+            {/* The weekend section stays when "This weekend" is picked: it's the
+                weekend at a glance, with the forecast for each day. */}
+            {feed.status === 'ready' && (filters.date.kind === 'any' || filters.date.kind === 'weekend') && (
+              <div ref={weekendRef} className="weekend-anchor">
+                <WeekendStrip
+                  items={weekend}
+                  forecast={forecast}
+                  now={now}
+                  onOpen={openEvent}
+                  onSeeAll={() => {
+                    if (filters.date.kind !== 'weekend') patch({ date: { kind: 'weekend' } })
+                    reveal('results')
+                  }}
+                  onSeeDay={(day) => {
+                    patch({ date: { kind: 'custom', from: day, to: day } })
+                    reveal('results')
+                  }}
+                />
+              </div>
             )}
 
-            <section aria-labelledby="results-heading" className="results" aria-busy={feed.status === 'loading'}>
+            <section ref={resultsRef} aria-labelledby="results-heading" className="results" aria-busy={feed.status === 'loading'}>
               <div className="results__head">
                 <h2 id="results-heading" className="results__heading">Ideas for you</h2>
                 {feed.status === 'ready' && (
@@ -558,10 +621,11 @@ export default function App() {
         />
       </Sheet>
 
-      <Sheet
-        open={sheet === 'event'}
-        title="Event details"
-        onClose={closeSheet}
+      {sheet === 'event' && openEventData && (
+      <EventPage
+        pageKey={openEventData.id}
+        title={openEventData.title}
+        onBack={closeEventPage}
         footer={
           openEventData && (
             <>
@@ -607,12 +671,13 @@ export default function App() {
               const id = openEventData.id
               const before = me.profile.hiddenEvents
               me.update({ hiddenEvents: [...before.filter((x) => x !== id), id], moreLike: me.profile.moreLike.filter((x) => x !== id) })
-              closeSheet()
+              closeEventPage()
               setToast({ text: 'Hidden. We’ll show fewer like this.', undo: () => me.update({ hiddenEvents: before }) })
             }}
           />
         )}
-      </Sheet>
+      </EventPage>
+      )}
       <Onboarding
         open={setupOpen}
         api={me}
