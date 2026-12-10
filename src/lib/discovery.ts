@@ -126,7 +126,7 @@ export const AGE_LABELS: Record<AgeFilter, string> = {
   adults: 'Adults only',
 }
 
-export const DISTANCE_OPTIONS = [5, 10, 25, 50] as const
+export const DISTANCE_OPTIONS = [10, 25, 50, 100, 250] as const
 
 export interface Filters {
   query: string
@@ -146,7 +146,7 @@ export const DEFAULT_FILTERS: Filters = {
   mood: null,
   categories: [],
   date: { kind: 'any' },
-  maxMiles: 25,
+  maxMiles: null,
   price: 'any',
   age: 'any',
   libraryOnly: false,

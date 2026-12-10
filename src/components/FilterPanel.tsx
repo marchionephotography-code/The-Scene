@@ -54,24 +54,23 @@ export function FilterPanel({ filters, hasLocation, onChange, onSetLocation, lib
       </fieldset>
 
       <fieldset className="filters__group">
-        <legend>Distance</legend>
-        {hasLocation ? (
-          <div className="chips">
-            {DISTANCE_OPTIONS.map((mi) => {
-              const on = filters.maxMiles === mi
-              return (
-                <button key={mi} type="button" className={`chip${on ? ' chip--on' : ''}`} aria-pressed={on} onClick={() => onChange({ maxMiles: mi })}>
-                  {mi} mi
-                </button>
-              )
-            })}
-            <button type="button" className={`chip${filters.maxMiles === null ? ' chip--on' : ''}`} aria-pressed={filters.maxMiles === null} onClick={() => onChange({ maxMiles: null })}>
-              Any
-            </button>
-          </div>
-        ) : (
+        <legend>How far will you travel?</legend>
+        <div className="chips">
+          {DISTANCE_OPTIONS.map((mi) => {
+            const on = filters.maxMiles === mi
+            return (
+              <button key={mi} type="button" className={`chip${on ? ' chip--on' : ''}`} aria-pressed={on} onClick={() => onChange({ maxMiles: mi })}>
+                {mi === 250 ? 'Road trip (250 mi)' : `${mi} mi`}
+              </button>
+            )
+          })}
+          <button type="button" className={`chip${filters.maxMiles === null ? ' chip--on' : ''}`} aria-pressed={filters.maxMiles === null} onClick={() => onChange({ maxMiles: null })}>
+            Any distance
+          </button>
+        </div>
+        {!hasLocation && (
           <div className="filters__empty">
-            <p className="hint">Distance works once you add where you’re starting from.</p>
+            <p className="hint">Measured from Anderson, SC. Add your location to measure from where you are.</p>
             {onSetLocation && (
               <button type="button" className="nudge" onClick={onSetLocation}>
                 <MapPin size={16} strokeWidth={2.25} aria-hidden="true" /> Add your location

@@ -6,6 +6,7 @@
 import type { DataSource, SceneEvent } from '../types/event'
 import { distanceMiles } from '../lib/discovery'
 import { cleanEvents } from '../lib/cleanEvents'
+import { addMoodTags } from '../lib/moodTags'
 import { AREA, type SearchArea } from './feeds/area'
 import { fetchLocalist, LOCALIST_FEEDS } from './feeds/localist'
 import { fetchSeatGeek } from './feeds/seatgeek'
@@ -86,6 +87,7 @@ export async function fetchEvents(now: Date = new Date(), area?: SearchArea): Pr
   ])
 
   const live = cleanEvents(dedupe(results.flatMap((r) => r.events)))
+    .map(addMoodTags)
     .filter((e) => distanceMiles(where.center, e.location) <= where.radiusMiles)
     .map((e) => {
       // Drop showings that already started so the card shows the next one.

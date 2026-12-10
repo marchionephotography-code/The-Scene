@@ -48,6 +48,7 @@ export function PlanTools({ event, allEvents, onOpenEvent, onAddToMessage }: Pro
   const id = useId()
 
   const dinner = event.category === 'food' ? [] : dinnerNearby(event, allEvents)
+  const dateNight = event.tags.includes('date night')
   const split = splitCost(event, people)
   const links = split.eachCents ? paybackLinks(handles, split.eachCents, event.title) : []
 
@@ -110,7 +111,8 @@ export function PlanTools({ event, allEvents, onOpenEvent, onAddToMessage }: Pro
 
       {event.category !== 'food' && (
         <div className="plan__block">
-          <p className="plan__title"><UtensilsCrossed size={16} strokeWidth={2.25} aria-hidden="true" /> Dinner first?</p>
+          <p className="plan__title"><UtensilsCrossed size={16} strokeWidth={2.25} aria-hidden="true" /> {dateNight ? 'Make it a date: dinner first' : 'Dinner first?'}</p>
+          {dateNight && <p className="plan__meta">Grab dinner nearby, then head to the show.</p>}
           {dinner.length > 0 && (
             <ul className="plan__list">
               {dinner.map((d) => (
@@ -122,7 +124,7 @@ export function PlanTools({ event, allEvents, onOpenEvent, onAddToMessage }: Pro
             </ul>
           )}
           <a className="link-btn" href={dinnerSearchHref(event.location, platform)} data-embed={mapEmbedHref(`restaurants near ${event.location.lat},${event.location.lng}`, event.location, 14)} target="_blank" rel="noopener noreferrer">
-            Find restaurants near {event.venue.replace(/ \(sample\)$/, '')}
+            {dateNight ? 'See date-night restaurants near' : 'Find restaurants near'} {event.venue.replace(/ \(sample\)$/, '')}
           </a>
         </div>
       )}

@@ -218,12 +218,12 @@ export default function App() {
   )
   // Ranked for this person: their likes first, their skips hidden.
   const personal = useMemo(
-    () => personalize(applyWeather(recommend(events, filters, now, location.point), forecast), me.profile, events, showHidden),
+    () => personalize(applyWeather(recommend(events, filters, now, location.point ?? AREA.center), forecast), me.profile, events, showHidden),
     [events, filters, now, location.point, forecast, me.profile, showHidden],
   )
   const results = personal.recs
   const weekend = useMemo(
-    () => personalize(applyWeather(recommend(events, { ...filters, date: { kind: 'weekend' } }, now, location.point), forecast), me.profile, events).recs,
+    () => personalize(applyWeather(recommend(events, { ...filters, date: { kind: 'weekend' } }, now, location.point ?? AREA.center), forecast), me.profile, events).recs,
     [events, filters, now, location.point, forecast, me.profile],
   )
   // Picking a mood or a date scrolls down to what it uncovered: the weekend
@@ -251,7 +251,7 @@ export default function App() {
   }
   // The calendar picks its own days, so it ignores the date filter.
   const calendarItems = useMemo(
-    () => recommend(events, { ...filters, date: { kind: 'any' } }, now, location.point),
+    () => recommend(events, { ...filters, date: { kind: 'any' } }, now, location.point ?? AREA.center),
     [events, filters, now, location.point],
   )
   const openEventData = events.find((e) => e.id === openEventId) ?? null
@@ -475,7 +475,7 @@ export default function App() {
                   <>
                   <p className="state__title">Nothing matches these filters</p>
                   <p>
-                    {filters.maxMiles !== null && location.point
+                    {filters.maxMiles !== null
                       ? 'Try a wider distance or a different day.'
                       : 'Try a different day or fewer filters.'}
                   </p>
