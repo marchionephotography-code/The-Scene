@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 ;(globalThis as unknown as { Netlify: unknown }).Netlify = { env: { get: () => 'secret' } }
-const { default: handler } = await import('./event-preview.ts')
+const { default: handler } = await import('../../netlify/edge-functions/event-preview.ts')
 
 const shell = '<html><head><title>The Scene</title><meta property="og:title" content="The Scene" /><meta property="og:description" content="x" /><meta property="og:image" content="/og-image.png" /></head></html>'
 const ctx = { next: async () => new Response(shell, { headers: { 'content-type': 'text/html' } }) }
