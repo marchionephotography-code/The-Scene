@@ -1987,3 +1987,18 @@ body::before { content: ''; position: fixed; inset: 0 0 auto; height: env(safe-a
 
 /* Hide Netlify's injected review badge/drawer so it doesn't cover the app's buttons. */
 .nl-wrap, nl-wrap, #nl-wrap, [id^="netlify-drawer"], netlify-drawer { display: none !important; }
+
+/* About this event: a white card with black text in light mode. */
+.detail__about { background: #FFFFFF; color: #111111; padding: 16px 18px; border-radius: 16px; border: 1px solid var(--line); }
+.detail__about .detail__about-title, .detail__about .detail__desc, .detail__about .detail__more { color: #111111; }
+[data-scene-theme='dark'] .detail__about { background: var(--surface); color: var(--ink); border-color: var(--line); }
+[data-scene-theme='dark'] .detail__about .detail__about-title,
+[data-scene-theme='dark'] .detail__about .detail__desc,
+[data-scene-theme='dark'] .detail__about .detail__more { color: var(--ink); }
+
+/* More like this / Not for me: clay red on hover and keyboard focus. */
+@media (hover: hover) {
+  .taste-btn:hover, .taste-btn.taste-btn--on:hover { background: #B5543A; border-color: #B5543A; color: #FBF8F2; }
+}
+.taste-btn:focus-visible { background: #B5543A; border-color: #B5543A; color: #FBF8F2; }
+[data-scene-theme='dark'] .taste-btn:hover, [data-scene-theme='dark'] .taste-btn:focus-visible { background: #A64B32; border-color: #A64B32; color: #F2EADD; }
