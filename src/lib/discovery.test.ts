@@ -132,3 +132,17 @@ describe('distance', () => {
     expect(formatMiles(27.6)).toBe('28 mi')
   })
 })
+
+import { MOODS as ALL_MOODS, moodMatches as matches } from './discovery'
+import { buildSampleEvents as sample } from '../data/sampleEvents'
+describe('grown-up moods', () => {
+  it('Date night and Night out never show family events', () => {
+    const evs = sample(new Date(2026, 10, 4, 12))
+    for (const id of ['date', 'lively']) {
+      const mood = ALL_MOODS.find((m) => m.id === id)!
+      const hits = evs.filter((e) => matches(e, mood))
+      expect(hits.length).toBeGreaterThan(0)
+      expect(hits.some((e) => e.category === 'family' || e.age === 'family' || e.tags.includes('family'))).toBe(false)
+    }
+  })
+})

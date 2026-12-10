@@ -13,12 +13,14 @@ export interface Mood {
   /** An event matches if it has any of these tags or categories. */
   tags: string[]
   categories: Category[]
+  /** Grown-up moods leave out kids' and family events. */
+  noFamily?: boolean
 }
 
 export const MOODS: Mood[] = [
   { id: 'eat', label: 'Food & drink', reason: 'food & drink', tags: [], categories: ['food'] },
-  { id: 'date', label: 'Date night', reason: 'date night', tags: ['date night'], categories: [] },
-  { id: 'lively', label: 'Night out', reason: 'night out', tags: ['lively', 'late night'], categories: [] },
+  { id: 'date', label: 'Date night', reason: 'date night', tags: ['date night'], categories: [], noFamily: true },
+  { id: 'lively', label: 'Night out', reason: 'night out', tags: ['lively', 'late night'], categories: [], noFamily: true },
   { id: 'chill', label: 'Chill', reason: 'something chill', tags: ['chill'], categories: [] },
   { id: 'laugh', label: 'Laugh', reason: 'a good laugh', tags: ['funny'], categories: [] },
   { id: 'active', label: 'Get active', reason: 'get active', tags: ['active'], categories: ['outdoors'] },
@@ -36,7 +38,12 @@ export const CATEGORIES: { id: Category; label: string }[] = [
   { id: 'family', label: 'Family' },
 ]
 
+export function isFamilyEvent(e: SceneEvent): boolean {
+  return e.category === 'family' || e.age === 'family' || e.tags.includes('family')
+}
+
 export function moodMatches(event: SceneEvent, mood: Mood): boolean {
+  if (mood.noFamily && isFamilyEvent(event)) return false
   return mood.categories.includes(event.category) || event.tags.some((t) => mood.tags.includes(t))
 }
 
