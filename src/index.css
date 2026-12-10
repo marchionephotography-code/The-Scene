@@ -1930,3 +1930,12 @@ body::before { content: ''; position: fixed; inset: 0 0 auto; height: env(safe-a
 .detail__times-list { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0; }
 .detail__times-list li { padding: 6px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line-strong); color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 @media (max-width: 600px) { .plan__row > .plan-btn:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+
+/* Clean covers: real photos in their own colors, no shapes on top.
+   Cards without a photo are one calm color with the date. */
+.card .cover--duo .cover__photo, .card:hover .cover--duo .cover__photo { filter: none; }
+.card .cover--duo::before, .card .cover--duo::after { content: none; }
+.card .duo__tile, .card .tiles__main, .card .tiles__chip, .card .poster, .card .cover--tiles::before { display: none; }
+:root .card .cover--tiles .tiles__main { display: none; }
+:root [data-art] .card .cover--tiles, :root .card .cover--tiles { background: var(--g); }
+:root .card .cover--tiles::after { content: none; }
