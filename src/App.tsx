@@ -41,6 +41,7 @@ import {
   activeFilterCount,
   DATE_LABELS,
   DEFAULT_FILTERS,
+  DISTANCE_OPTIONS,
   MOODS,
   recommend,
   type Filters,
@@ -565,6 +566,23 @@ export default function App() {
         <section className="sheet__section">
           <h3 className="sheet__label">Where</h3>
           <LocationBar state={location.state} onUseDevice={location.requestDevice} onPickTown={location.setManual} onClear={location.clear} />
+        </section>
+        <section className="sheet__section">
+          <h3 className="sheet__label">How far will you travel?</h3>
+          <div className="chips">
+            {DISTANCE_OPTIONS.map((mi) => {
+              const on = filters.maxMiles === mi
+              return (
+                <button key={mi} type="button" className={`chip${on ? ' chip--on' : ''}`} aria-pressed={on} onClick={() => patch({ maxMiles: mi })}>
+                  {mi === 250 ? 'Road trip (250 mi)' : `${mi} mi`}
+                </button>
+              )
+            })}
+            <button type="button" className={`chip${filters.maxMiles === null ? ' chip--on' : ''}`} aria-pressed={filters.maxMiles === null} onClick={() => patch({ maxMiles: null })}>
+              Any distance
+            </button>
+          </div>
+          {location.point === null && <p className="hint">Measured from Anderson, SC until you add where you are.</p>}
         </section>
         {tab !== 'calendar' && (
           <section className="sheet__section">
