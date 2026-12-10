@@ -45,6 +45,15 @@ export const LIBRARY_FEEDS: LibraryFeed[] = [
     kind: 'museum',
     fallback: { lat: 34.8571, lng: -82.3954, town: 'Greenville, SC' },
   },
+  {
+    // The Arts Center of Clemson (212 Butler St.): classes, workshops, exhibits.
+    // If its calendar can't be reached, the app skips it like any other feed.
+    id: 'clemson-arts',
+    name: 'The Arts Center of Clemson',
+    url: 'https://explorearts.org/wp-json/tribe/events/v1/events',
+    kind: 'museum',
+    fallback: { lat: 34.6846, lng: -82.8337, town: 'Clemson, SC' },
+  },
 ]
 
 /** The parts of a "The Events Calendar" REST event that SCENE uses. */
@@ -157,7 +166,7 @@ export function toSceneEvent(e: TribeEvent, feed: LibraryFeed): SceneEvent {
     id: `${feed.id}-${e.id}`,
     title: plainText(e.title),
     category,
-    tags: ['library', ...(category === 'family' ? ['family'] : []), ...(/craft|make|build|lego/i.test(text) ? ['creative', 'hands-on'] : [])],
+    tags: [...(feed.kind ?? 'library') === 'library' ? ['library'] : [], ...(category === 'family' ? ['family'] : []), ...(/craft|make|build|lego/i.test(text) ? ['creative', 'hands-on'] : [])],
     venue: plainText(venue?.venue) || feed.name,
     town: venue?.city ? `${venue.city}, ${venue.state ?? 'SC'}` : feed.fallback.town,
     location: Number.isFinite(lat) && Number.isFinite(lng) && lat !== 0 ? { lat, lng } : { lat: feed.fallback.lat, lng: feed.fallback.lng },
