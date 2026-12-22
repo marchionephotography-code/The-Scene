@@ -58,7 +58,7 @@ export interface SceneEvent {
   address?: string
   source: DataSource
   /** Who runs it, when known, e.g. a public library. */
-  host?: { name: string; kind: 'library' | 'museum' }
+  host?: { name: string; kind: 'library' | 'museum' | 'venue' }
   /** Link to the organizer's own page for this event (live sources only). */
   url?: string
   /** The organizer's own photo for this event, when the source provides one. */

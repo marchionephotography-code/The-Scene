@@ -19,7 +19,9 @@ export interface LibraryFeed {
   name: string
   url: string
   /** What kind of organizer this is; libraries get the Library badge and filter. */
-  kind?: 'library' | 'museum'
+  kind?: 'library' | 'museum' | 'venue'
+  /** What most of this organizer's events are, when the text doesn't say (a music club is music). */
+  category?: Category
   /** Used when an event has no venue coordinates. */
   fallback: GeoPoint & { town: string }
 }
@@ -53,6 +55,15 @@ export const LIBRARY_FEEDS: LibraryFeed[] = [
     url: 'https://explorearts.org/wp-json/tribe/events/v1/events',
     kind: 'museum',
     fallback: { lat: 34.6846, lng: -82.8337, town: 'Clemson, SC' },
+  },
+  {
+    // The Charleston Pour House (James Island): live music most nights, two stages and a deck.
+    id: 'pourhouse',
+    name: 'The Charleston Pour House',
+    url: 'https://charlestonpourhouse.com/wp-json/tribe/events/v1/events',
+    kind: 'venue',
+    category: 'music',
+    fallback: { lat: 32.7502, lng: -79.9934, town: 'Charleston, SC' },
   },
 ]
 
@@ -120,13 +131,13 @@ function parseLocal(s: string): string {
 
 const KIDS = /\b(story ?time|storytime|kid|kids|child|children|toddler|baby|babies|preschool|family|families|lego|stem|steam|tween|youth|homeschool)\b/i
 
-function categorize(text: string): Category {
+function categorize(text: string, fallback: Category = 'arts'): Category {
   if (KIDS.test(text)) return 'family'
   if (/\b(music|concert|band|sing|choir)\b/i.test(text)) return 'music'
   if (/\b(movie|film|theater|theatre|puppet|magic)\b/i.test(text)) return 'shows'
   if (/\b(garden|hike|nature|outdoor|walk)\b/i.test(text)) return 'outdoors'
   if (/\b(cook|food|baking|tea|coffee)\b/i.test(text)) return 'food'
-  return 'arts'
+  return fallback
 }
 
 function ageFor(text: string): AgeSuitability {
@@ -160,7 +171,7 @@ export function toSceneEvent(e: TribeEvent, feed: LibraryFeed): SceneEvent {
   const lng = Number(venue?.geo_lng)
   const labels = [...(e.categories ?? []), ...(e.tags ?? [])].map((c) => c.name).join(' ')
   const text = `${e.title} ${labels} ${plainText(e.description)}`
-  const category = categorize(text)
+  const category = feed.category && !KIDS.test(text) ? feed.category : categorize(text)
   const desc = plainText(e.description)
   return {
     id: `${feed.id}-${e.id}`,

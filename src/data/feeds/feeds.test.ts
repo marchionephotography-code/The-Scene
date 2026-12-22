@@ -58,3 +58,15 @@ describe('toParagraphs', () => {
     expect(long[0].length).toBeLessThanOrEqual(301)
   })
 })
+
+import { LIBRARY_FEEDS, toSceneEvent } from '../libraryFeeds'
+describe('venue calendars', () => {
+  it('treats Pour House shows as live music and not as library events', () => {
+    const feed = LIBRARY_FEEDS.find((f) => f.id === 'pourhouse')!
+    const e = toSceneEvent({ id: 9, title: 'Larry Keel', description: '<p>Bluegrass picker returns to the deck.</p>', start_date: '2026-12-17 19:30:00', url: 'https://charlestonpourhouse.com/event/larry-keel/' }, feed)
+    expect(e.category).toBe('music')
+    expect(e.tags).not.toContain('library')
+    expect(e.host?.kind).toBe('venue')
+    expect(e.town).toBe('Charleston, SC')
+  })
+})

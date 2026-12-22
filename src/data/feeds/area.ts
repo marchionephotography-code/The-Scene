@@ -2,6 +2,8 @@ export interface SearchArea {
   name: string
   center: { lat: number; lng: number }
   radiusMiles: number
+  /** How many Ticketmaster events to ask for here (big cities need more so small venues aren't crowded out). */
+  size?: number
 }
 
 /**
@@ -26,7 +28,7 @@ export const REGION_HUBS: SearchArea[] = [
   { name: 'Columbia, SC', center: { lat: 34.0007, lng: -81.0348 }, radiusMiles: 35 },
   { name: 'Athens, GA', center: { lat: 33.9519, lng: -83.3576 }, radiusMiles: 30 },
   { name: 'Atlanta, GA', center: { lat: 33.749, lng: -84.388 }, radiusMiles: 30 },
-  { name: 'Charleston, SC', center: { lat: 32.7765, lng: -79.9311 }, radiusMiles: 30 },
+  { name: 'Charleston, SC', center: { lat: 32.7765, lng: -79.9311 }, radiusMiles: 30, size: 100 },
   { name: 'Myrtle Beach, SC', center: { lat: 33.6891, lng: -78.8867 }, radiusMiles: 25 },
   { name: 'Nashville, TN', center: { lat: 36.1627, lng: -86.7816 }, radiusMiles: 25 },
 ]

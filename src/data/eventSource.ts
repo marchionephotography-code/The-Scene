@@ -19,7 +19,7 @@ export type SourceState = 'ok' | 'unavailable' | 'needs-key'
 export interface SourceStatus {
   id: string
   name: string
-  kind: 'library' | 'museum' | 'ticketing' | 'campus'
+  kind: 'library' | 'museum' | 'venue' | 'ticketing' | 'campus'
   status: SourceState
   count: number
 }

@@ -178,7 +178,7 @@ async function searchTicketmaster(now: Date, area: SearchArea, size: number): Pr
  */
 export async function fetchTicketmaster(now: Date, area?: SearchArea): Promise<SceneEvent[]> {
   if (area) return searchTicketmaster(now, area, 100)
-  return searchEach(REGION_HUBS, (hub) => searchTicketmaster(now, hub, 40))
+  return searchEach(REGION_HUBS, (hub) => searchTicketmaster(now, hub, hub.size ?? 40))
 }
 
 /** One event by id, for shared links to shows outside the current area. */
