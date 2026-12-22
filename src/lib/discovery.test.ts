@@ -162,3 +162,13 @@ describe('pick a venue', () => {
     expect(venuesFrom(events, now)[0]).toMatchObject({ name: 'The Charleston Pour House', count: 2 })
   })
 })
+
+import { matchesWords, searchWords } from './discovery'
+describe('typed search', () => {
+  it('finds "the pour house" in The Charleston Pour House', () => {
+    const e = { title: 'Larry Keel', venue: 'The Charleston Pour House', town: 'Charleston, SC', description: '', tags: [] } as unknown as import('../types/event').SceneEvent
+    expect(matchesWords(e, searchWords('the pour house'))).toBe(true)
+    expect(matchesWords(e, searchWords('Pour House Charleston'))).toBe(true)
+    expect(matchesWords(e, searchWords('music farm'))).toBe(false)
+  })
+})

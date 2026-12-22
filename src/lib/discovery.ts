@@ -197,7 +197,7 @@ export function recommend(
 ): Recommendation[] {
   const window = dateWindow(filters.date, now)
   const mood = MOODS.find((m) => m.id === filters.mood) ?? null
-  const q = filters.query.trim().toLowerCase()
+  const qWords = searchWords(filters.query)
   const venueOnly = filters.venue ? venueKey(filters.venue) : null
 
   const results: Recommendation[] = []
@@ -212,11 +212,12 @@ export function recommend(
     if (!ageOk(event, filters.age)) continue
     if (filters.libraryOnly && event.host?.kind !== 'library') continue
     if (venueOnly && venueKey(event.venue) !== venueOnly) continue
-    if (q && ![event.title, event.venue, event.town, event.description, ...event.tags].some((s) => s.toLowerCase().includes(q))) continue
+    if (qWords.length && !matchesWords(event, qWords)) continue
 
     const miles = origin ? distanceMiles(origin, event.location) : null
     // A chosen venue shows all its events, however far away it is.
-    if (!venueOnly && miles !== null && filters.maxMiles !== null && miles > filters.maxMiles) continue
+    const namedVenue = qWords.length > 0 && qWords.every((w) => `${event.venue} ${event.host?.name ?? ''}`.toLowerCase().includes(w))
+    if (!venueOnly && !namedVenue && miles !== null && filters.maxMiles !== null && miles > filters.maxMiles) continue
 
     results.push({ event, miles, reasons: reasonsFor(event, filters, mood, miles) })
   }
@@ -244,6 +245,19 @@ function reasonsFor(e: SceneEvent, f: Filters, mood: Mood | null, miles: number 
 export function formatMiles(miles: number): string {
   if (miles < 0.5) return 'under ½ mi'
   return `${miles < 10 ? miles.toFixed(1).replace(/\.0$/, '') : Math.round(miles)} mi`
+}
+
+const STOP_WORDS = new Set(['the', 'a', 'an', 'at', 'and', 'of', 'in', 'on', 'for', 'to', '&'])
+
+/** The words someone typed, minus little words like "the", so "the pour house" finds "The Charleston Pour House". */
+export function searchWords(query: string): string[] {
+  return query.toLowerCase().split(/[^a-z0-9']+/).filter((w) => w && !STOP_WORDS.has(w))
+}
+
+/** Every typed word appears somewhere in the event: title, venue, organizer, town, description or tags. */
+export function matchesWords(e: SceneEvent, words: string[]): boolean {
+  const text = [e.title, e.venue, e.host?.name ?? '', e.town, e.description, ...(e.details ?? []), ...e.tags].join(' ').toLowerCase()
+  return words.every((w) => text.includes(w))
 }
 
 /** Venue names compared loosely: "The Charleston Pour House" = "Charleston Pour House (Deck)". */
