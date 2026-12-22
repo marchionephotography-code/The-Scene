@@ -1,4 +1,4 @@
-import { Check, Copy, ExternalLink, Mail, MessageCircle, Plus, Share2, ThumbsDown, ThumbsUp } from 'lucide-react'
+import { ArrowRight, Check, Copy, ExternalLink, Mail, MessageCircle, Plus, Share2, ThumbsDown, ThumbsUp } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { Saved } from '../hooks/useSaved'
 import { CATEGORIES } from '../lib/discovery'
@@ -36,10 +36,12 @@ interface Props {
   moreLike: boolean
   onMoreLike: () => void
   onNotForMe: () => void
+  /** Show only this event's venue in the list. */
+  onSeeVenue?: () => void
 }
 
 /** Body of the event sheet: details, save actions, and sharing. */
-export function EventDetail({ event, saved, allEvents, onOpenEvent, moreLike, onMoreLike, onNotForMe }: Props) {
+export function EventDetail({ event, saved, allEvents, onOpenEvent, moreLike, onMoreLike, onNotForMe, onSeeVenue }: Props) {
   const [message, setMessage] = useState(() => buildShareText(event, undefined, eventUrl(event.id)))
   const [copied, setCopied] = useState(false)
   const [pastedFor, setPastedFor] = useState<string | null>(null)
@@ -142,6 +144,11 @@ export function EventDetail({ event, saved, allEvents, onOpenEvent, moreLike, on
           </div>
         )}
         <p className="detail__line">{event.venue} · {event.town}</p>
+        {onSeeVenue && (
+          <button type="button" className="venue-link" onClick={onSeeVenue}>
+            More at {event.venue.replace(/\s*\((deck|main stage|back lot stage|sample)\)$/i, '')} <ArrowRight size={14} strokeWidth={2.5} aria-hidden="true" />
+          </button>
+        )}
         <p className="detail__line">
           <strong>{formatPriceRange(event.price)}</strong>{' '}
           {event.price.status !== 'missing' && <span className={`status status--${event.price.status}`}>{PRICE_STATUS_LABEL[event.price.status]}</span>}

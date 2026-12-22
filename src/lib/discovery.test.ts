@@ -146,3 +146,19 @@ describe('grown-up moods', () => {
     }
   })
 })
+
+import { recommend as rec2, venueKey, venuesFrom, DEFAULT_FILTERS as DF } from './discovery'
+describe('pick a venue', () => {
+  it('matches venue names loosely and shows a far-away venue at any distance', () => {
+    expect(venueKey('The Charleston Pour House (Deck)')).toBe(venueKey('Charleston Pour House'))
+    const now = new Date(2026, 11, 22, 9)
+    const mk = (id: string, venue: string, lat: number): import('../types/event').SceneEvent => ({
+      id, title: id, category: 'music', tags: [], venue, town: 'Charleston, SC', location: { lat, lng: -79.99 },
+      start: '2026-12-23T20:00:00', price: { min: null, max: null, status: 'missing' }, age: 'all-ages', local: true, description: '', source: 'live',
+    })
+    const events = [mk('a', 'The Charleston Pour House', 32.75), mk('b', 'Charleston Pour House (Deck)', 32.75), mk('c', 'Music Farm', 32.79)]
+    const got = rec2(events, { ...DF, venue: 'The Charleston Pour House', maxMiles: 10 }, now, { lat: 34.5, lng: -82.65 })
+    expect(got.map((r) => r.event.id).sort()).toEqual(['a', 'b'])
+    expect(venuesFrom(events, now)[0]).toMatchObject({ name: 'The Charleston Pour House', count: 2 })
+  })
+})

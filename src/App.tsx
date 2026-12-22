@@ -26,6 +26,7 @@ import { fetchEvents, type EventFeed } from './data/eventSource'
 import type { SceneEvent } from './types/event'
 import { AREA } from './data/feeds/area'
 import { ActivePlaces } from './components/ActivePlaces'
+import { VenuePicker } from './components/VenuePicker'
 import { ACTIVE_PLACES, ACTIVE_SEARCHES, HOLIDAY_PLACES, HOLIDAY_SEARCHES } from './data/activePlaces'
 import { fetchTicketmasterEvent } from './data/feeds/ticketmaster'
 import { applyWeather, fetchForecast, forecastFor, type Forecast } from './lib/weather'
@@ -42,6 +43,7 @@ import {
   DATE_LABELS,
   DEFAULT_FILTERS,
   DISTANCE_OPTIONS,
+  venuesFrom,
   MOODS,
   recommend,
   type Filters,
@@ -225,6 +227,7 @@ export default function App() {
     [events, filters, now, location.point, forecast, me.profile, showHidden],
   )
   const results = personal.recs
+  const venueList = useMemo(() => venuesFrom(events, now), [events, now])
   const weekend = useMemo(
     () => personalize(applyWeather(recommend(events, { ...filters, date: { kind: 'weekend' } }, now, location.point ?? AREA.center), forecast), me.profile, events).recs,
     [events, filters, now, location.point, forecast, me.profile],
@@ -327,7 +330,7 @@ export default function App() {
           </div>
           {tab !== 'saved' && (
             <SearchPill
-              place={place}
+              place={filters.venue ? `At ${filters.venue}` : place}
               detail={pillDetail}
               filterCount={panelFilterCount}
               onOpenSearch={() => setSheet('where')}
@@ -584,6 +587,10 @@ export default function App() {
           </div>
           {location.point === null && <p className="hint">Measured from Anderson, SC until you add where you are.</p>}
         </section>
+        <section className="sheet__section">
+          <h3 className="sheet__label">Pick a venue</h3>
+          <VenuePicker venues={venueList} selected={filters.venue} onPick={(v) => { patch({ venue: v }); if (v) { setSheet('none'); reveal('results') } }} />
+        </section>
         {tab !== 'calendar' && (
           <section className="sheet__section">
             <h3 className="sheet__label">When</h3>
@@ -692,6 +699,11 @@ export default function App() {
               const on = me.profile.moreLike.includes(id)
               me.update({ moreLike: on ? me.profile.moreLike.filter((x) => x !== id) : [...me.profile.moreLike, id] })
               if (!on) setToast({ text: 'Got it. You’ll see more like this.' })
+            }}
+            onSeeVenue={() => {
+              patch({ venue: openEventData.venue.replace(/\s*\((deck|main stage|back lot stage|sample)\)$/i, '') })
+              closeEventPage()
+              reveal('results')
             }}
             onNotForMe={() => {
               const id = openEventData.id

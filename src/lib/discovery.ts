@@ -146,6 +146,8 @@ export interface Filters {
   age: AgeFilter
   /** Only events hosted by public libraries. */
   libraryOnly: boolean
+  /** Only events at this one venue (any distance). */
+  venue?: string | null
 }
 
 export const DEFAULT_FILTERS: Filters = {
@@ -157,6 +159,7 @@ export const DEFAULT_FILTERS: Filters = {
   price: 'any',
   age: 'any',
   libraryOnly: false,
+  venue: null,
 }
 
 function startingCents(e: SceneEvent): number {
@@ -195,6 +198,7 @@ export function recommend(
   const window = dateWindow(filters.date, now)
   const mood = MOODS.find((m) => m.id === filters.mood) ?? null
   const q = filters.query.trim().toLowerCase()
+  const venueOnly = filters.venue ? venueKey(filters.venue) : null
 
   const results: Recommendation[] = []
   for (const event of events) {
@@ -207,10 +211,12 @@ export function recommend(
     if (!priceOk(event, filters.price)) continue
     if (!ageOk(event, filters.age)) continue
     if (filters.libraryOnly && event.host?.kind !== 'library') continue
+    if (venueOnly && venueKey(event.venue) !== venueOnly) continue
     if (q && ![event.title, event.venue, event.town, event.description, ...event.tags].some((s) => s.toLowerCase().includes(q))) continue
 
     const miles = origin ? distanceMiles(origin, event.location) : null
-    if (miles !== null && filters.maxMiles !== null && miles > filters.maxMiles) continue
+    // A chosen venue shows all its events, however far away it is.
+    if (!venueOnly && miles !== null && filters.maxMiles !== null && miles > filters.maxMiles) continue
 
     results.push({ event, miles, reasons: reasonsFor(event, filters, mood, miles) })
   }
@@ -240,6 +246,27 @@ export function formatMiles(miles: number): string {
   return `${miles < 10 ? miles.toFixed(1).replace(/\.0$/, '') : Math.round(miles)} mi`
 }
 
+/** Venue names compared loosely: "The Charleston Pour House" = "Charleston Pour House (Deck)". */
+export function venueKey(name: string): string {
+  return name.toLowerCase().replace(/\(.*?\)/g, ' ').replace(/^the\s+/, '').replace(/[^a-z0-9]+/g, ' ').trim()
+}
+
+export interface VenueCount { name: string; town: string; count: number }
+
+/** Every venue with upcoming events, busiest first. */
+export function venuesFrom(events: SceneEvent[], now: Date): VenueCount[] {
+  const map = new Map<string, VenueCount>()
+  for (const e of events) {
+    if (new Date(e.end ?? e.start) <= now) continue
+    const k = venueKey(e.venue)
+    if (!k) continue
+    const v = map.get(k)
+    if (v) v.count++
+    else map.set(k, { name: e.venue.replace(/\s*\((deck|main stage|back lot stage|sample)\)$/i, ''), town: e.town, count: 1 })
+  }
+  return [...map.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+}
+
 /** Labels for the "active filters" chips. Mood and query are shown elsewhere. */
 export function activeFilterCount(f: Filters): number {
   let n = 0
@@ -251,5 +278,6 @@ export function activeFilterCount(f: Filters): number {
   if (f.price !== 'any') n++
   if (f.age !== 'any') n++
   if (f.libraryOnly) n++
+  if (f.venue) n++
   return n
 }

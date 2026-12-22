@@ -46,6 +46,7 @@ export function ActiveFilters({ filters, onChange, onReset }: Props) {
   if (filters.price !== 'any') active.push({ key: 'price', label: PRICE_LABELS[filters.price], clear: { price: 'any' } })
   if (filters.age !== 'any') active.push({ key: 'age', label: AGE_LABELS[filters.age], clear: { age: 'any' } })
   if (filters.libraryOnly) active.push({ key: 'lib', label: 'Public libraries', clear: { libraryOnly: false } })
+  if (filters.venue) active.push({ key: 'venue', label: `At ${filters.venue}`, clear: { venue: null } })
 
   if (!active.length) return null
 
